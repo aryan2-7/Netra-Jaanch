@@ -39,15 +39,17 @@ def pick_device():
     return torch.device("cuda", max(range(torch.cuda.device_count()), key=rank))
 
 
-def build_model(pretrained):
-    model = models.mobilenet_v3_small(weights="IMAGENET1K_V1" if pretrained else None)
+def build_model(pretrained, arch="large"):
+    make, weights = {"small": (models.mobilenet_v3_small, "IMAGENET1K_V1"),
+                     "large": (models.mobilenet_v3_large, "IMAGENET1K_V2")}[arch]
+    model = make(weights=weights if pretrained else None)
     model.classifier[3] = nn.Linear(model.classifier[3].in_features, len(CLASSES))
     return model
 
 
 def load_run(name):
     saved = torch.load(RUNS / f"{name}.pt", map_location="cpu", weights_only=True)
-    model = build_model(pretrained=False)
+    model = build_model(pretrained=False, arch=saved.get("arch", "small"))  # v1 runs did not save it
     model.load_state_dict(saved["weights"])
     return model.eval(), saved
 
