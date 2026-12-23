@@ -1,0 +1,24 @@
+# Datasets and eye photos stay in the team folder
+ml/data/raw/
+ml/data/**/*.jpg
+ml/data/**/*.jpeg
+ml/data/**/*.png
+ml/data/**/*.heic
+*.zip
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# System files
+.DS_Store
+Thumbs.db
