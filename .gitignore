@@ -22,3 +22,6 @@ venv/
 # System files
 .DS_Store
 Thumbs.db
+
+# Training runs, too big and easy to make again
+ml/train/runs/
