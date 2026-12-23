@@ -1,0 +1,6 @@
+# PyTorch for the RX 9070 XT must come from AMD's index, so install it first:
+#   pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1201]==2.15.0+rocm10.2.0" "torchvision[device-gfx1201]==0.29.2+rocm10.2.0"
+# On any other computer, a plain `pip install torch torchvision` works.
+onnx
+onnxscript
+onnxruntime
