@@ -81,3 +81,6 @@ button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 figcaption { text-align: center; margin-top: 8px; }
 figcaption small, figcaption a { display: block; }
 figcaption a { color: var(--teal); padding: 8px; }
+.result { font-weight: 600; line-height: 1.35; margin: 6px 0; }
+.result.cataract { color: #b8431b; }
+.note { margin-top: 20px; text-align: center; color: var(--grey); }

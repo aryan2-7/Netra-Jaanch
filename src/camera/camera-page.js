@@ -1,4 +1,5 @@
 import { loadFinder, startCamera, stopCamera, findEye, forModel } from './camera.js'
+import { loadModel, scorePhoto } from './eye-model.js'
 
 const $ = (id) => document.getElementById(id)
 const video = $('video')
@@ -264,7 +265,6 @@ function usePhoto() {
   photos[side] = forModel(best.photo)
   $(side + 'Size').textContent = debug ? `${best.size} px -> 224 px` : ''
   if (side === 'right') return takePhoto('left')
-  // TODO: run the model on both photos here, for now just show them
   stopCamera()
   for (const s of ['right', 'left']) {
     put(s + 'Photo', photos[s])
@@ -276,6 +276,25 @@ function usePhoto() {
     }, 'image/jpeg', 0.95)
   }
   show('done')
+  checkPhotos()
+}
+
+async function checkPhotos() {
+  for (const s of ['right', 'left']) {
+    $(s + 'Result').textContent = t('checking')
+    $(s + 'Result').className = 'result'
+  }
+  for (const s of ['right', 'left']) {
+    try {
+      const { label, score } = await scorePhoto(photos[s])
+      $(s + 'Result').textContent = t(label)
+      $(s + 'Result').classList.add(label)
+      if (debug) $(s + 'Size').textContent += `, score ${score.toFixed(2)}`
+    } catch (e) {
+      console.error(e)
+      $(s + 'Result').textContent = t('checkFailed')
+    }
+  }
 }
 
 $('lang').onclick = () => setLang(lang === 'ne' ? 'en' : 'ne')
@@ -293,4 +312,6 @@ document.addEventListener('visibilitychange', () => {
 })
 
 setLang(lang)
-loadFinder().catch(console.error) // start early, it takes a few seconds
+// start early, these take a few seconds
+loadFinder().catch(console.error)
+loadModel().catch(console.error)
