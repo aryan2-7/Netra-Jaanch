@@ -143,7 +143,8 @@ function visiblePart() {
 }
 
 // light and sharp limits come from running photoStats on the training photos:
-// about 97% of them are above 4 for sharp, slightly blurred copies mostly are not
+// about 97% of them are above 4 for sharp, slightly blurred copies mostly are not.
+// 70 and 32 keep about 95%, and refuse the dark phone photos where the pupil was hard to see
 function judge(eye, view, moving) {
   const checks = { centred: false, lit: false, open: false, sharp: false }
   if (!eye) return { checks, say: 'noFace' }
@@ -158,7 +159,7 @@ function judge(eye, view, moving) {
   else if (Math.abs(eye.turn - 0.5) > 0.15 || Math.abs(eye.gaze - 0.5) > 0.15) where = 'straight'
 
   let light = null
-  if (eye.light < 50) light = 'dark'
+  if (eye.light < 70 || eye.contrast < 32) light = 'dark'
   else if (eye.light > 200 || eye.glare > 0.08) light = 'bright'
 
   checks.centred = !where
@@ -242,7 +243,7 @@ function showNumbers(eye, view) {
   $('numbers').hidden = false
   $('numbers').textContent = `video ${video.videoWidth}x${video.videoHeight}\n` + (eye
     ? `size ${eye.size} (need ${Math.round(view.need)})\nface ${(eye.faceWidth / view.w).toFixed(2)}\n` +
-      `light ${eye.light.toFixed(0)}  glare ${eye.glare.toFixed(3)}\nsharp ${eye.sharp.toFixed(1)}\n` +
+      `light ${eye.light.toFixed(0)}  contrast ${eye.contrast.toFixed(0)}\nglare ${eye.glare.toFixed(3)}\nsharp ${eye.sharp.toFixed(1)}\n` +
       `open ${eye.open.toFixed(2)}\ngaze ${eye.gaze.toFixed(2)}  turn ${eye.turn.toFixed(2)}`
     : 'no face')
 }

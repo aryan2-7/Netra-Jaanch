@@ -124,6 +124,7 @@ export function forModel(photo) {
 }
 
 // light: average brightness 0-255
+// contrast: how far apart the dark and bright parts are, low = pupil and iris look the same
 // glare: part of the photo that is burnt out white
 // sharp: how strong the edges are compared to the overall contrast
 export function photoStats(photo) {
@@ -145,7 +146,7 @@ export function photoStats(photo) {
 
   let contrast = 0
   for (const v of g) contrast += (v - light) ** 2
-  contrast /= g.length
+  contrast = Math.sqrt(contrast / g.length)
 
   let edges = 0
   for (let y = 1; y < n - 1; y++) {
@@ -156,5 +157,5 @@ export function photoStats(photo) {
   }
   edges /= (n - 2) ** 2
 
-  return { light, glare: white / g.length, sharp: (100 * edges) / (contrast + 1) }
+  return { light, contrast, glare: white / g.length, sharp: (100 * edges) / (contrast ** 2 + 1) }
 }
