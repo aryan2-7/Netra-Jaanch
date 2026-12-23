@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "inputSize": [
+    224,
+    224
+  ],
+  "channels": "RGB",
+  "scaling": "divide by 255, subtract mean [0.485, 0.456, 0.406], divide by std [0.229, 0.224, 0.225]",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "layout": "NCHW float32",
+  "crop": "square centred on the iris, 1.5 times the iris width",
+  "input": "image",
+  "output": "scores, softmax already applied",
+  "classOrder": [
+    "clear",
+    "cataract"
+  ],
+  "unsureBetween": [
+    0.31,
+    0.65
+  ]
+}
