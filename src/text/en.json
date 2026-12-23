@@ -38,6 +38,12 @@
     "blocked": "Allow the camera, then try again.",
     "noCamera": "No camera found on this phone.",
     "notHttps": "This page has to be opened over https to use the camera.",
-    "other": "Something went wrong. Close the page and open it again."
+    "other": "Something went wrong. Close the page and open it again.",
+    "checking": "Checking…",
+    "clear": "No sign found in this check.",
+    "cataract": "Possible sign. Please see an eye doctor.",
+    "unsure": "Not sure. Please take the photo again.",
+    "checkFailed": "The check did not work. Open the page again.",
+    "notDiagnosis": "This is not a diagnosis."
   }
 }
