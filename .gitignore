@@ -25,3 +25,6 @@ Thumbs.db
 
 # Training runs, too big and easy to make again
 ml/train/runs/
+
+# Personal scratch folder
+/temp/
