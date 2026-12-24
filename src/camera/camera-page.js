@@ -1,5 +1,6 @@
 import { loadFinder, startCamera, stopCamera, findEye, forModel } from './camera.js'
 import { loadModel, scorePhoto } from './eye-model.js'
+import { pupilWidth } from './pupil.js'
 
 const $ = (id) => document.getElementById(id)
 const video = $('video')
@@ -8,6 +9,11 @@ const debug = new URLSearchParams(location.search).has('debug')
 
 const HOLD = 800 // ms everything has to stay ok
 const MIN_SHOTS = 5
+const FAR_SECONDS = 5 // time for the pupil to open
+const FAR_SECONDS_AGAIN = 8 // the second time they may need to move out of the light too
+// about 5% of the clear eyes in the training photos are under this
+const SMALL_PUPIL = 0.2
+const GIVE_UP = 20000 // ms to get a second photo before we carry on with the first
 
 const text = {}
 for (const l of ['ne', 'en']) {
@@ -22,7 +28,11 @@ let running = false
 
 let best, shots, okSince, badFrames
 let last // previous reading, to see if the phone is moving
-let lastTime, readyAt
+let lastTime
+let turn = 0 // goes up every time we start over, so an old countdown knows to stop
+let firstTry = null // the photo with a small pupil, while we try for a better one
+let retried = {}
+let giveUpAt
 let told, toldAt
 
 function t(key) {
@@ -48,7 +58,11 @@ async function takePhoto(which) {
   last = null
   resetHold()
   told = null
-  readyAt = Infinity
+  const mine = ++turn
+  $('farWhich').textContent = t(side)
+  $('farTell').textContent = t(firstTry ? 'smallPupil' : 'lookFar')
+  $('count').textContent = '…'
+  $('far').hidden = false
   $('which').textContent = t(side)
   tell('loading')
   showChecks({})
@@ -60,12 +74,20 @@ async function takePhoto(which) {
     await Promise.all([startCamera(video), loadFinder()])
   } catch (e) {
     console.error(e)
+    if (mine !== turn) return
     if (e.name === 'NotAllowedError') return fail('blocked')
     if (e.name === 'NotFoundError') return fail('noCamera')
     return fail('other')
   }
-  // small pause so the second eye is not taken before anyone has read the screen
-  readyAt = performance.now() + 1000
+  // only now, so the "allow camera" question does not eat the countdown
+  for (let s = firstTry ? FAR_SECONDS_AGAIN : FAR_SECONDS; s > 0; s--) {
+    if (mine !== turn) return
+    $('count').textContent = lang === 'ne' ? '०१२३४५६७८९'[s] : s // not every phone browser has Nepali numbers
+    await new Promise((done) => setTimeout(done, 1000))
+  }
+  if (mine !== turn) return
+  $('far').hidden = true
+  giveUpAt = performance.now() + GIVE_UP
   if (!running) {
     running = true
     requestAnimationFrame(tick)
@@ -97,7 +119,7 @@ function tick() {
   const view = visiblePart()
   const { checks, say } = judge(eye, view, speed(eye, now))
   last = eye && { centre: eye.centre, now }
-  const allOk = say === 'hold' && now > readyAt
+  const allOk = say === 'hold'
 
   if (allOk) {
     if (!okSince) okSince = now
@@ -116,6 +138,11 @@ function tick() {
 
   if (progress === 1 && shots >= MIN_SHOTS) {
     running = false
+    checkPupil()
+  } else if (firstTry && !okSince && now > giveUpAt) {
+    // softer light can be too dark for the light check, dont leave them stuck here
+    running = false
+    best = firstTry
     confirmPhoto()
   }
 }
@@ -255,7 +282,23 @@ function put(id, canvas) {
   $(id).replaceChildren(canvas)
 }
 
+// a small pupil hides most of the lens, so ask for one more photo. only once,
+// some people just have small pupils
+function checkPupil() {
+  best.pupil = pupilWidth(best.photo)
+  if (firstTry) {
+    // not found is fine, a cataract can make the pupil white or grey
+    if (best.pupil !== null && best.pupil < firstTry.pupil) best = firstTry
+  } else if (best.pupil !== null && best.pupil < SMALL_PUPIL && !retried[side]) {
+    retried[side] = true
+    firstTry = best
+    return takePhoto(side)
+  }
+  confirmPhoto()
+}
+
 function confirmPhoto() {
+  firstTry = null
   $('confirmTitle').textContent = t(side)
   put('taken', best.photo)
   show('confirm')
@@ -263,7 +306,10 @@ function confirmPhoto() {
 
 function usePhoto() {
   photos[side] = forModel(best.photo)
-  $(side + 'Size').textContent = debug ? `${best.size} px -> 224 px` : ''
+  $(side + 'Size').textContent = debug
+    ? `${best.size} px -> 224 px, pupil ${best.pupil === null ? 'not found' : Math.round(best.pupil * 100) + '%'}`
+      + (retried[side] ? ' (2 tries)' : '')
+    : ''
   if (side === 'right') return takePhoto('left')
   stopCamera()
   for (const s of ['right', 'left']) {
@@ -298,7 +344,7 @@ async function checkPhotos() {
 }
 
 $('lang').onclick = () => setLang(lang === 'ne' ? 'en' : 'ne')
-$('go').onclick = $('again').onclick = () => { photos = {}; takePhoto('right') }
+$('go').onclick = $('again').onclick = () => { photos = {}; retried = {}; takePhoto('right') }
 $('retry').onclick = $('retake').onclick = () => takePhoto(side)
 $('use').onclick = usePhoto
 
@@ -306,6 +352,7 @@ $('use').onclick = usePhoto
 document.addEventListener('visibilitychange', () => {
   if ($('camera').hidden) return
   if (document.hidden) {
+    turn++
     running = false
     stopCamera()
   } else takePhoto(side)

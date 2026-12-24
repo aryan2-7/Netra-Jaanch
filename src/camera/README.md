@@ -18,17 +18,26 @@ Add `?debug` to the end of the link to see the numbers behind the checks.
 
 ## How the photo works
 
-1. MediaPipe finds the face and both irises in every frame
-2. Four checks: centred, lit, eye open, sharp
-3. If they all stay ok for 0.8 s the sharpest frame is kept
-4. The eye is cut out as a square, 1.5x the iris width. The training photos are cropped the same way so don't change it
-5. After both eyes the two 224x224 images go through the model in `public/model`, on the phone
-6. Each eye gets a label (`clear`, `cataract` or `unsure`) and a score, in the team result format. With `?debug` you can see the score
+1. A dark screen says "look at something far away" for 5 s, so the pupil opens
+2. MediaPipe finds the face and both irises in every frame
+3. Four checks: centred, lit, eye open, sharp
+4. If they all stay ok for 0.8 s the sharpest frame is kept
+5. If the pupil is under 20% of the iris width we ask for softer light and take one more photo, then keep the one with the bigger pupil. If no second photo works out in 20 s we carry on with the first. If the pupil can't be found the photo is kept, a cataract can make it white or grey
+6. The eye is cut out as a square, 1.5x the iris width. The training photos are cropped the same way so don't change it
+7. After both eyes the two 224x224 images go through the model in `public/model`, on the phone
+8. Each eye gets a label (`clear`, `cataract` or `unsure`) and a score, in the team result format. With `?debug` you can see the score
 
-`camera.js` finds and crops the eye, `eye-model.js` runs the model, `camera-page.js` has the screens and checks. The words are in `src/text`, under `camera`.
+`camera.js` finds and crops the eye, `pupil.js` measures the pupil, `eye-model.js` runs the model, `camera-page.js` has the screens and checks. The words are in `src/text`, under `camera`.
+
+## The 20% limit
+
+`SMALL_PUPIL` in `camera-page.js`. On the training and validation photos (never the test ones) about 5% of the clear eyes are under it. To try it on real eyes, ask first, open the page with `?debug` and read the pupil number under each photo on the last screen.
+
+It can be wrong when a reflection sits on the pupil or the pupil is grey. That costs one extra photo, never a refused one.
 
 ## Left to do
 
+- [ ] try the 20% on a few real eyes
 - [ ] good photos in good light on a few real phones
 - [ ] refuse a reflection right on the pupil
 - [ ] join it to the app
