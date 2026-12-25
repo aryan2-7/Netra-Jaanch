@@ -30,7 +30,7 @@ export function ResultScreen({ state, onBack, onGenerateSlip, onReset }) {
             {t(lang, 'resultIncompleteBody')}
           </p>
         </div>
-        <div className="px-5 pb-5">
+        <div className="nj-foot">
           <button
             type="button"
             onClick={onBack}
@@ -166,13 +166,13 @@ export function ResultScreen({ state, onBack, onGenerateSlip, onReset }) {
           );
         })}
 
-        <p className="mt-auto pt-2 text-[19px] font-bold text-ink">
-          {t(lang, 'disclaimer')}
-        </p>
       </div>
 
-      {/* Single primary bottom action */}
-      <div className="px-5 pt-2 pb-5 flex-none">
+      {/* Single primary bottom action. The disclaimer stays with it, so it is on screen on every phone */}
+      <div className="nj-foot">
+        <p className="pb-2 text-[19px] font-bold text-ink">
+          {t(lang, 'disclaimer')}
+        </p>
         {isRefer ? (
           <button
             type="button"

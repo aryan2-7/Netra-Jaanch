@@ -187,7 +187,7 @@ export function PhotoScreen({
               className="absolute inset-0 w-full h-full object-cover"
             />
           ) : (
-            <span className="absolute text-[17px] text-white/80 font-medium bottom-[46%]">
+            <span className="absolute text-[17px] text-white/80 font-medium bottom-[30%]">
               {t(lang, 'cameraLiveLabel')}
             </span>
           )}
@@ -251,18 +251,18 @@ export function PhotoScreen({
         </ul>
 
         {/* Upload / Mock demo bar */}
-        <div className="px-4 pb-4 pt-1 flex flex-col gap-2 flex-none">
+        <div className="px-5 pb-5 pt-1 flex flex-col gap-2 flex-none">
           <button
             type="button"
             disabled={loading}
             onClick={() => fileInputRef.current?.click()}
-            className="w-full min-h-12 px-4 rounded-2xl border-2 border-white/70 bg-white/10 text-white text-[17px] font-bold active:bg-white/20 disabled:opacity-60"
+            className="w-full min-h-12 px-4 rounded-[20px] border-2 border-white/70 bg-white/10 text-white text-[17px] font-bold active:bg-white/20 disabled:opacity-60"
           >
             {t(lang, 'photoUploadLabel')}
           </button>
 
           {useMockData && (
-            <div className="rounded-2xl bg-white/10 border border-white/25 p-2.5">
+            <div className="rounded-[20px] bg-white/10 border border-white/25 p-2.5">
               <p className="text-[16px] font-semibold text-white/90 text-center mb-2">
                 {t(lang, 'photoMockHeading')} {eyeShort}
               </p>
@@ -326,7 +326,7 @@ export function PhotoScreen({
       <div className="flex-1 overflow-y-auto px-5 pt-2 pb-3 flex flex-col gap-3">
         <EyePairIndicator activeEye={activeEye} lang={lang} />
 
-        <h1 className="text-[30px] leading-[1.25] font-bold text-ink">
+        <h1 className="text-center text-[30px] leading-[1.25] font-bold text-ink text-balance">
           {eyeHeading}
         </h1>
 
@@ -363,7 +363,7 @@ export function PhotoScreen({
         )}
 
         {/* 3 crisp photo tips */}
-        <ul className="space-y-2 pt-1 text-[20px] font-semibold text-ink">
+        <ul className="self-center space-y-2 pt-1 text-[20px] font-semibold text-ink">
           <li className="flex items-center gap-3">
             <Sun className="w-7 h-7 text-brand shrink-0" strokeWidth={2.2} />
             <span>{t(lang, 'photoTipLight')}</span>
@@ -378,13 +378,13 @@ export function PhotoScreen({
           </li>
         </ul>
 
-        <p className="text-[17px] text-ink-soft font-medium">
+        <p className="text-center text-[17px] text-ink-soft font-medium">
           {t(lang, 'photoGlassesTip')}
         </p>
       </div>
 
       {/* Single primary action at the bottom */}
-      <div className="sticky bottom-0 bg-paper px-5 pt-2 pb-5 flex-none">
+      <div className="nj-foot">
         <button
           type="button"
           disabled={modelBlocking || loading}

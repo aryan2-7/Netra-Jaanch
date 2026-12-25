@@ -93,6 +93,10 @@
   }
 }
 
+/* The main button of every page: same place, same side space, always on screen. */
+.nj-foot { position: sticky; bottom: 0; z-index: 10; flex: none; padding: 8px 20px max(20px, env(safe-area-inset-bottom)); background: var(--foot, var(--color-paper)); box-shadow: 0 -10px 12px var(--foot, var(--color-paper)); }
+.nj-red { --foot: var(--color-urgent); }
+
 /* Clean black-on-white printing for referral slip */
 @media print {
   body {

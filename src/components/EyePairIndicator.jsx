@@ -12,7 +12,7 @@ export function EyePairIndicator({ activeEye, lang }) {
   return (
     <svg
       key={activeEye}
-      className="block -ml-1 -mb-1"
+      className="block self-center flex-none"
       width="124"
       height="64"
       viewBox="0 0 124 64"

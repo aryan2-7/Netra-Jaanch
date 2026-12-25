@@ -53,7 +53,7 @@ export function StartPath({ lang }) {
         ))}
       </ol>
 
-      <div className="st-small absolute left-[5.2%] top-[81.5%] w-[73%] leading-[1.35] text-ink">
+      <div className="st-small st-note absolute top-[81.5%] leading-[1.35] text-ink">
         <p className="flex items-start gap-2 font-semibold">
           <Lock className="w-[1.25em] h-[1.25em] shrink-0 mt-px" strokeWidth={2.3} />
           <span>{t(lang, 'consentShort')} <b className="font-bold">{t(lang, 'disclaimer')}</b></span>

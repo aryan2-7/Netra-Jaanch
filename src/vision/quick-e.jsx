@@ -163,10 +163,10 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, p
       onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY } }}
       onPointerUp={lift} onPointerCancel={() => { from.current = null }}>
       <div className="h-1.5 bg-brand-light"><div className="h-full bg-brand" style={{ width: `${(100 * answers.length) / RULES.max}%` }} /></div>
-      <div className="flex items-center justify-between px-5 pt-3">
-        <span className="text-[20px] font-bold">{t.eye[eye]}</span>
+      <div className="flex min-h-[62px] items-center justify-between px-5 pt-2">
+        <span className="text-[19px] font-semibold">{t.eye[eye]}</span>
         <button type="button" onClick={() => onDone(null, answers)}
-          className="min-h-11 rounded-xl px-3 text-[17px] font-bold text-brand">{t.stop}</button>
+          className="-mr-3 min-h-12 rounded-xl px-3 text-[18px] font-bold text-brand">{t.stop}</button>
       </div>
       <div className="grid min-h-[130px] flex-1 place-items-center">
         {!blank && size !== undefined && (kind === 'e'
@@ -193,7 +193,7 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, p
       )}
       <div className="px-5 pb-5 pt-3">
         <button type="button" onClick={() => answer('cannot-see')}
-          className="min-h-[60px] w-full rounded-[18px] border-[2.5px] border-brand bg-brand-light text-[22px] font-bold text-brand">
+          className="min-h-[64px] w-full rounded-[20px] border-[2.5px] border-brand bg-brand-light text-[22px] font-bold text-brand">
           {t.cannot}
         </button>
       </div>

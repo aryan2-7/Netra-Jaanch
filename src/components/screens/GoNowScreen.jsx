@@ -45,7 +45,7 @@ export function GoNowScreen({ state, onBack, onCreateSlip }) {
         </p>
       </div>
 
-      <div className="px-5 pt-2 pb-5 flex-none">
+      <div className="nj-foot">
         <button
           type="button"
           onClick={onCreateSlip}

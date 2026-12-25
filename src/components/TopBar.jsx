@@ -37,7 +37,7 @@ export function TopBar({
                 type="button"
                 onClick={onBack}
                 aria-label={t(lang, 'back')}
-                className={`w-12 h-12 -ml-3.5 grid place-items-center rounded-xl shrink-0 ${
+                className={`w-12 h-12 -ml-[19px] grid place-items-center rounded-xl shrink-0 ${
                   inverted
                     ? 'text-white active:bg-white/15'
                     : 'text-ink active:bg-ink/10'

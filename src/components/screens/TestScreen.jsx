@@ -70,53 +70,41 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
         vesselStep={3}
       />
 
-      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-3 flex flex-col gap-3.5 [@media(max-height:700px)]:gap-2">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-3 flex flex-col gap-3 [@media(max-height:700px)]:gap-2">
         <EyePairIndicator activeEye={activeEye} lang={lang} />
 
-        <h1 className="text-[30px] leading-[1.25] font-bold text-ink">
+        <h1 className="text-center text-[30px] leading-[1.25] font-bold text-ink text-balance">
           {t(lang, activeEye === 'right' ? 'testRightHeading' : 'testLeftHeading')}
         </h1>
 
         {picture}
 
-        <p className="text-[21px] leading-[1.4] font-medium text-ink">
+        <p className="text-center text-[20px] leading-[1.4] font-medium text-ink text-balance">
           {t(lang, activeEye === 'right' ? 'testCoverRightGuide' : 'testCoverLeftGuide')}
         </p>
 
         {activeEye === 'right' && (
-          <button type="button" onClick={() => setKind(kind === 'e' ? 'letters' : 'e')} className="self-start min-h-11 text-left text-[17px] font-bold text-brand underline underline-offset-4">
+          <button type="button" onClick={() => setKind(kind === 'e' ? 'letters' : 'e')} className="self-center min-h-11 text-[17px] font-bold text-brand underline underline-offset-4">
             {t(lang, kind === 'e' ? 'testUseLetters' : 'testUseE')}
           </button>
         )}
 
-        {/* Compact demo shortcut so team can quickly test Pass/Refer without playing all trials */}
+        {/* Demo Mode only: set the result without doing the test */}
         {useMockData && (
-          <div className="mt-auto pt-2 flex flex-col gap-2">
-            <p className="text-[16px] font-semibold text-ink-soft">
-              {t(lang, 'testMockQuickLabel')}
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => finishEye('pass', 'mock')}
-                className="min-h-12 rounded-xl border-2 border-brand bg-brand-light text-brand text-[18px] font-bold active:bg-brand active:text-white"
-              >
-                {t(lang, 'pass')}
-              </button>
-              <button
-                type="button"
-                onClick={() => finishEye('refer', 'mock')}
-                className="min-h-12 rounded-xl border-2 border-ink bg-gold text-ink text-[18px] font-bold active:opacity-90"
-              >
-                {t(lang, 'refer')}
-              </button>
-            </div>
+          <div className="mt-auto pt-1 flex items-center justify-center gap-2 text-[16px] font-bold">
+            <span className="font-semibold text-ink-soft">{t(lang, 'testMockQuickLabel')}</span>
+            <button type="button" onClick={() => finishEye('pass', 'mock')} className="min-h-11 px-4 rounded-xl border-2 border-brand bg-brand-light text-brand">
+              {t(lang, 'pass')}
+            </button>
+            <button type="button" onClick={() => finishEye('refer', 'mock')} className="min-h-11 px-4 rounded-xl border-2 border-ink bg-gold text-ink">
+              {t(lang, 'refer')}
+            </button>
           </div>
         )}
       </div>
 
       {/* Single primary bottom button */}
-      <div className="sticky bottom-0 bg-paper px-5 pt-2 pb-5 flex-none">
+      <div className="nj-foot">
         <button
           type="button"
           onClick={() => setMode('active')}

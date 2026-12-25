@@ -1,5 +1,6 @@
 /* Made by question-sprites.py: the two moving question pictures. Without motion: bolts on the eye, curtain down. */
 .qp { position: relative; width: 270px; max-width: 100%; aspect-ratio: 288 / 240; flex: none; }
+@media (max-height: 700px) { .qp { width: 230px; } }
 .qp img { position: absolute; max-width: none; height: auto; user-select: none; }
 .qp-window, .qp-slide { position: absolute; inset: 0; }
 .qp-window { clip-path: polygon(-20% 27.37%, 120% 18.57%, 120% 140%, -20% 140%); }

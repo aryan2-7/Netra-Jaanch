@@ -60,7 +60,7 @@ export function SlipScreen({ state, onBack }) {
       />
 
       {/* Crisp black-on-white printable slip card */}
-      <article className="print-only-card flex-1 min-h-0 overflow-y-auto bg-white mx-5 my-1 px-4.5 py-4 text-black shadow-[0_0_0_1.5px_#DCC9C0] flex flex-col gap-3">
+      <article className="print-only-card flex-1 min-h-0 overflow-y-auto bg-white mx-5 mt-1 mb-3 px-4.5 py-4 text-black shadow-[0_0_0_1.5px_#DCC9C0] flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3 border-b-[3px] border-black pb-2.5">
           <img
             src="/full-name-black.svg"
@@ -139,7 +139,7 @@ export function SlipScreen({ state, onBack }) {
       )}
 
       {/* Side-by-side Print + Save buttons matching blueprint */}
-      <div className="no-print grid grid-cols-2 gap-3 px-5 pt-2 pb-5 flex-none">
+      <div className="no-print nj-foot grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => window.print()}

@@ -67,21 +67,24 @@ export function QuestionsScreen({ state, onSetFlag, onBackToStart, onComplete })
       {/* Centered question card */}
       <div
         key={key}
-        className={`${dirClass} flex-1 overflow-y-auto px-5 py-4 flex flex-col items-center justify-center text-center gap-4`}
+        className={`${dirClass} flex-1 overflow-y-auto px-5 py-3 flex flex-col items-center justify-center text-center gap-4`}
       >
         <QuestionPicture name={key} />
 
-        <h1 className="text-[30px] leading-[1.25] font-bold text-ink text-balance">
-          {t(lang, `urgentFlags.${key}.question`)}
-        </h1>
+        {/* same height for both questions, so nothing jumps when the next one opens */}
+        <div className="min-h-[124px] flex flex-col items-center gap-3">
+          <h1 className="text-[30px] leading-[1.25] font-bold text-ink text-balance">
+            {t(lang, `urgentFlags.${key}.question`)}
+          </h1>
 
-        <p className="text-[19px] leading-[1.45] text-ink-soft max-w-[30ch]">
-          {t(lang, `urgentFlags.${key}.hint`)}
-        </p>
+          <p className="text-[19px] leading-[1.45] text-ink-soft max-w-[30ch] text-balance">
+            {t(lang, `urgentFlags.${key}.hint`)}
+          </p>
+        </div>
       </div>
 
       {/* Fixed 104px छैन / छ buttons in the same place every time */}
-      <div className="grid grid-cols-2 gap-3.5 px-5 pt-2 pb-6 flex-none">
+      <div className="nj-foot grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => handleAnswer(false)}
