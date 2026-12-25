@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { TopBar } from '../TopBar.jsx';
+import { GuidePicture } from '../GuidePicture.jsx';
 import { EyePairIndicator } from '../EyePairIndicator.jsx';
 import { runVisionTest } from '../../adapters/visionTest.js';
 import { areBothVisionsComplete } from '../../result.js';
@@ -211,11 +212,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
           {t(lang, activeEye === 'right' ? 'testRightHeading' : 'testLeftHeading')}
         </h1>
 
-        <img
-          src="/pictures/test-distance.webp"
-          alt=""
-          className="w-full max-w-[308px] h-auto self-center rounded-2xl object-contain"
-        />
+        <GuidePicture name="test" mirrored={activeEye === 'left'} />
 
         <p className="text-[21px] leading-[1.4] font-medium text-ink">
           {t(lang, activeEye === 'right' ? 'testCoverRightGuide' : 'testCoverLeftGuide')}

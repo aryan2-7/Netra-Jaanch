@@ -3,6 +3,7 @@
 @import "./start.css";
 @import "./questions.css";
 @import "./step-line.css";
+@import "./guides.css";
 
 @font-face {
   font-family: "Baloo 2";

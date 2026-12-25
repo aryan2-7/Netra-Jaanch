@@ -5,7 +5,7 @@ import { StartPath } from '../StartPath.jsx';
 import { t } from '../../i18n.js';
 
 /**
- * Screen 1 — Start. One page without a picture box: the 3D vessel path is the layout.
+ * Screen 1 — Start. One page without a picture box: the 3D trail is the layout.
  * Everything fits the screen, so the start button is always visible.
  */
 export function StartScreen({ state, onStart, onToggleLang, onToggleMock }) {

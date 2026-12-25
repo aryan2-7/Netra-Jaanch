@@ -1,5 +1,5 @@
 import { Lock } from 'lucide-react';
-import { PLACE, FOCUS_SHAPE, SCREEN, LINE } from './startPath.data.js';
+import { PLACE, FOCUS_SHAPE, SCREEN, TRAIL } from './startPath.data.js';
 import { t } from '../i18n.js';
 
 const at = (name) => {
@@ -11,7 +11,7 @@ const Picture = ({ name, className = '' }) => (
 );
 
 /**
- * The three steps of the check, joined by one vessel that ends in the start button.
+ * The three steps of the check, joined by a trail of balls that ends in the start button.
  * Pictures are 3D (Blender); the light, the eye and the hops are CSS (src/start.css).
  */
 export function StartPath({ lang }) {
@@ -22,11 +22,9 @@ export function StartPath({ lang }) {
   ];
   return (
     <div className="st-stage shrink-0">
-      <Picture name="start-vessel" />
-      <svg viewBox="0 0 390 460" fill="none" stroke="#FDF7EF" strokeLinecap="round" aria-hidden="true">
-        <path className="st-light" d={LINE} pathLength="1" strokeWidth="9" strokeOpacity="0.35" />
-        <path className="st-light" d={LINE} pathLength="1" strokeWidth="4" />
-      </svg>
+      {TRAIL.map(([left, top, when]) => (
+        <i key={when} className="st-ball" style={{ left: `${left}%`, top: `${top}%`, '--when': when }} />
+      ))}
       <Picture name="start-question" className="st-hop" />
       <Picture name="start-phone" />
       <svg viewBox="0 0 390 460" fill="none" aria-hidden="true">

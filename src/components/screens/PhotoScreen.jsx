@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Camera, Sun, ScanFace, Smartphone } from 'lucide-react';
 import { TopBar } from '../TopBar.jsx';
+import { GuidePicture } from '../GuidePicture.jsx';
 import { EyePairIndicator } from '../EyePairIndicator.jsx';
 import { runPhotoCheck } from '../../adapters/photoCheck.js';
 import {
@@ -306,12 +307,7 @@ export function PhotoScreen({
           {eyeHeading}
         </h1>
 
-        {/* Stand-in illustration for 3D later (no dashed frame in app) */}
-        <img
-          src="/pictures/photo-hold.webp"
-          alt=""
-          className="w-full max-w-[308px] h-auto self-center rounded-2xl object-contain"
-        />
+        <GuidePicture name="photo" />
 
         {/* Unsure retake guidance (1st unsure only) */}
         {isRetake && (
