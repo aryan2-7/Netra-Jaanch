@@ -117,7 +117,7 @@ function Page() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col bg-paper text-ink">
       {eye
-        ? <QuickE key={eye + kindOf} eye={eye} kind={kindOf} lang={lang} onDone={finish} picture={<GuidePicture name="test" mirrored={eye === 'left'} letter={kindOf} />}>
+        ? <QuickE key={eye + kindOf} eye={eye} kind={kindOf} lang={lang} onDone={finish} picture={<GuidePicture name="test" cover={eye === 'right' ? 'left' : 'right'} letter={kindOf} />}>
             {eye === 'right' && <button type="button" onClick={() => setKindOf(kindOf === 'e' ? 'letters' : 'e')} className="min-h-11 text-[17px] font-bold text-brand underline">{kindOf === 'e' ? u.toLetters : u.toE}</button>}
           </QuickE>
         : <Result kindOf={kindOf} out={out} u={UI[lang]} lang={lang} onAgain={() => { setOut({}); setEye('right') }} />}
