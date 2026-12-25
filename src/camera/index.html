@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c2a3a">
+  <title>नेत्र जाँच</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="camera-page.js"></script>
+</head>
+<body>
+
+<section id="start" class="page">
+  <header>
+    <h1>नेत्र जाँच</h1>
+    <button id="lang" class="link"></button>
+  </header>
+  <h2 data-t="howTo"></h2>
+  <ol class="steps">
+    <li>
+      <!-- window + person -->
+      <svg viewBox="0 0 96 80" aria-hidden="true">
+        <rect x="8" y="10" width="34" height="44" rx="2"/>
+        <path d="M25 10v44M8 32h34"/>
+        <circle cx="68" cy="32" r="11"/>
+        <path d="M48 70c0-13 8-20 20-20s20 7 20 20"/>
+      </svg>
+      <p><b data-t="tipLight"></b><span data-t="tipLight2"></span></p>
+    </li>
+    <li>
+      <!-- phone, gap, face -->
+      <svg viewBox="0 0 96 80" aria-hidden="true">
+        <rect x="8" y="18" width="20" height="40" rx="3"/>
+        <circle cx="18" cy="26" r="2.5"/>
+        <ellipse cx="74" cy="38" rx="15" ry="20"/>
+        <path d="M67 34h3M78 34h3M69 47c3 2 7 2 10 0"/>
+        <path class="mark" d="M33 38h21M37 34l-4 4 4 4M50 34l4 4-4 4"/>
+      </svg>
+      <p><b data-t="tipFar"></b><span data-t="tipFar2"></span></p>
+    </li>
+    <li>
+      <!-- wide open eye -->
+      <svg viewBox="0 0 96 80" aria-hidden="true">
+        <path d="M10 44c10-18 23-26 38-26s28 8 38 26c-10 14-23 21-38 21s-28-7-38-21z"/>
+        <circle cx="48" cy="42" r="17"/>
+        <circle class="fill" cx="48" cy="42" r="7"/>
+        <path class="mark" d="M48 12V4M27 17l-4-7M69 17l4-7"/>
+      </svg>
+      <p><b data-t="tipOpen"></b><span data-t="tipOpen2"></span></p>
+    </li>
+  </ol>
+  <footer>
+    <button id="go" class="main" data-t="go"></button>
+    <small data-t="privacy"></small>
+  </footer>
+</section>
+
+<section id="camera" class="page dark" hidden>
+  <div class="top">
+    <span id="which"></span>
+    <strong id="tell" role="status"></strong>
+  </div>
+  <div id="view">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <pre id="numbers" hidden></pre>
+  </div>
+  <ul id="checks">
+    <li data-check="centred" data-t="centred"></li>
+    <li data-check="lit" data-t="lit"></li>
+    <li data-check="open" data-t="open"></li>
+    <li data-check="sharp" data-t="sharp"></li>
+  </ul>
+  <!-- on top of the camera, not a page of its own: phones can pause a video that is not shown -->
+  <div id="far" hidden>
+    <span id="farWhich"></span>
+    <strong id="farTell" role="status"></strong>
+    <b id="count"></b>
+  </div>
+</section>
+
+<section id="confirm" class="page" hidden>
+  <header><h1 id="confirmTitle"></h1></header>
+  <div id="taken" class="photo"></div>
+  <p class="ask" data-t="isClear"></p>
+  <footer>
+    <button id="use" class="main" data-t="use"></button>
+    <button id="retake" class="other" data-t="retake"></button>
+  </footer>
+</section>
+
+<section id="done" class="page" hidden>
+  <header><h1 data-t="bothDone"></h1></header>
+  <div class="pair">
+    <figure><div id="rightPhoto" class="photo"></div><figcaption><span data-t="right"></span><p id="rightResult" class="result"></p><small id="rightSize"></small><a id="rightSave" data-t="save"></a></figcaption></figure>
+    <figure><div id="leftPhoto" class="photo"></div><figcaption><span data-t="left"></span><p id="leftResult" class="result"></p><small id="leftSize"></small><a id="leftSave" data-t="save"></a></figcaption></figure>
+  </div>
+  <p class="note" data-t="notDiagnosis"></p>
+  <footer>
+    <button id="again" class="main" data-t="again"></button>
+  </footer>
+</section>
+
+<section id="problem" class="page" hidden>
+  <header><h1 data-t="problem"></h1></header>
+  <p id="why" class="ask"></p>
+  <footer><button id="retry" class="main" data-t="retry"></button></footer>
+</section>
+
+</body>
+</html>
