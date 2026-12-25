@@ -29,7 +29,7 @@ export async function preloadEyeModel({ useMockData = true } = {}) {
     return { status: 'ready' };
   }
 
-  // The camera needs the face finder, which also takes a few seconds. Not awaited,
+  // The camera needs the eye finder, which also takes a few seconds. Not awaited,
   // because the camera loads it again if this fails and shows its own message.
   loadFinder().catch(console.error);
 

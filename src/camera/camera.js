@@ -1,59 +1,28 @@
-import { FaceLandmarker } from './mediapipe/vision_bundle.mjs'
+import { look, lookClosely, around } from './eye-finder.js'
 import { shrink } from './shrink.js'
 
-// relative to this file, so it works from whichever page uses it. written out in full,
-// because the app build only copies files it can see named like this
-const MEDIAPIPE = {
-  wasmLoaderPath: new URL('./mediapipe/vision_wasm_internal.js', import.meta.url).href,
-  wasmBinaryPath: new URL('./mediapipe/vision_wasm_internal.wasm', import.meta.url).href,
-}
-const FACE_MODEL = new URL('./mediapipe/face_landmarker.task', import.meta.url).href
-
-// mediapipe point numbers. right/left is the person's own right/left
-const EYES = {
-  right: { iris: 468, sides: [469, 471], corners: [33, 133], lids: [159, 145] },
-  left: { iris: 473, sides: [474, 476], corners: [362, 263], lids: [386, 374] },
-}
-const CHEEKS = [234, 454]
-const NOSE = 1
+export { loadFinder } from './eye-finder.js'
 
 // same crop as the training photos, dont change one without the other
 const CROP = 1.5
+// how much we zoom in. most phones can't focus closer than 15-25 cm, so the eye has to get
+// big by zooming, not by going closer
+const ZOOM = 2.4
+// more than this can jump to the far-away lens, and that one can't focus on something near
+const CAMERA_ZOOM = 2
+// enough for a sharp 224 crop, bigger only makes slow phones slower
+const MAX_FRAME = 1200
 
-let finder
-let loading
 let stream
 let asked = 0 // goes up every time the camera is asked for or stopped
+let last = null // where the iris was in the previous frame
 const frame = document.createElement('canvas')
-const small = document.createElement('canvas')
 const grey = document.createElement('canvas')
-
-export function loadFinder() {
-  if (!loading) {
-    loading = makeFinder()
-    loading.catch(() => { loading = null }) // so "try again" really tries again
-  }
-  return loading
-}
-
-async function makeFinder() {
-  const options = (delegate) => ({
-    baseOptions: { modelAssetPath: FACE_MODEL, delegate },
-    runningMode: 'VIDEO',
-    numFaces: 1,
-  })
-  try {
-    finder = await FaceLandmarker.createFromOptions(MEDIAPIPE, options('GPU'))
-  } catch (e) {
-    console.warn('no gpu, using cpu', e)
-    finder = await FaceLandmarker.createFromOptions(MEDIAPIPE, options('CPU'))
-  }
-}
 
 export async function startCamera(video) {
   if (stream && stream.getVideoTracks()[0].readyState === 'live') return
   const mine = ++asked
-  // ask for 4k, the eye is a tiny part of the picture. phone gives whatever it has
+  // ask for 4k, we only use the middle. phone gives whatever it has
   const got = await navigator.mediaDevices.getUserMedia({
     audio: false,
     video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
@@ -61,8 +30,32 @@ export async function startCamera(video) {
   // they left while the phone was still asking to allow the camera, dont leave it on
   if (mine !== asked) return got.getTracks().forEach((t) => t.stop())
   stream = got
+  last = null
   video.srcObject = stream
   await video.play()
+  const done = await zoomCamera(stream.getVideoTracks()[0], video)
+  // what the camera could not zoom, we do ourselves by using only the middle of the video
+  video.style.transform = `scale(${ZOOM / done})`
+}
+
+// real camera zoom keeps more detail than cutting out the middle. a 4k video has enough
+// detail already, and not every phone lets a web page zoom
+async function zoomCamera(track, video) {
+  const range = track.getCapabilities?.().zoom
+  if (!range?.max || Math.min(video.videoWidth, video.videoHeight) >= 1800) return 1
+  const before = track.getSettings().zoom || Math.max(1, range.min)
+  const want = Math.min(range.max, before * CAMERA_ZOOM)
+  try {
+    await track.applyConstraints({ advanced: [{ zoom: want }] })
+    // some phones say the new zoom a bit later, and some never say it. then trust it worked,
+    // or we would zoom twice
+    const now = () => track.getSettings().zoom || want
+    for (let i = 0; i < 10 && now() < want * 0.95; i++) await new Promise((done) => setTimeout(done, 50))
+    return Math.max(1, now() / before)
+  } catch (e) {
+    console.warn('no camera zoom', e)
+    return 1
+  }
 }
 
 export function stopCamera() {
@@ -71,57 +64,81 @@ export function stopCamera() {
   stream = null
 }
 
-// finds the eye in the current video frame and cuts it out. null if there is no face
-export function findEye(video, side) {
-  const w = video.videoWidth
-  const h = video.videoHeight
-  if (!w || !h) return null
-  if (frame.width !== w || frame.height !== h) {
-    frame.width = w
-    frame.height = h
-    const s = Math.min(1, 720 / Math.min(w, h))
-    small.width = Math.round(w * s)
-    small.height = Math.round(h * s)
+// the part of the video people can see, in video pixels. it is cropped to fill the box and
+// zoomed in. side is the shorter side, everything is measured against that
+export function visiblePart(video, box) {
+  const zoom = Number(/scale\((.+)\)/.exec(video.style.transform)?.[1]) || 1
+  const scale = Math.max(box.clientWidth / video.videoWidth, box.clientHeight / video.videoHeight) * zoom
+  const w = box.clientWidth / scale
+  const h = box.clientHeight / scale
+  return { scale, w, h, x: (video.videoWidth - w) / 2, y: (video.videoHeight - h) / 2, side: Math.min(w, h) }
+}
+
+// finds the eye in the current video frame and cuts it out. null if there is no eye
+export async function findEye(video, view) {
+  if (!video.videoWidth || !view.side) return null
+  // only the middle square, and copied first so the circle and the crop are from the same moment
+  const n = Math.round(Math.min(MAX_FRAME, view.side))
+  if (frame.width !== n) {
+    frame.width = frame.height = n
+    last = null
   }
-  // copy the frame first so the points and the crop are from the same moment
-  frame.getContext('2d').drawImage(video, 0, 0)
-  small.getContext('2d').drawImage(frame, 0, 0, small.width, small.height)
+  const left = view.x + (view.w - view.side) / 2
+  const top = view.y + (view.h - view.side) / 2
+  frame.getContext('2d').drawImage(video, left, top, view.side, view.side, 0, 0, n, n)
 
-  const face = finder.detectForVideo(small, performance.now()).faceLandmarks[0]
-  if (!face) return null
+  // look around where it was. if it is not there any more, look everywhere
+  const everywhere = { x: n / 2, y: n / 2, half: n / 2 }
+  let found = await look(frame, last ? around(last) : everywhere)
+  if (last && found.eye < 0.5) found = await look(frame, everywhere)
+  last = found.eye > 0.5 && found.open > 0.5 ? steady(found, last) : null
+  if (found.eye < 0.5) return null
 
-  const p = (i) => ({ x: face[i].x * w, y: face[i].y * h })
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
-  // how far along the line a->b the point is, 0.5 = middle
-  const along = (pt, a, b) =>
-    ((pt.x - a.x) * (b.x - a.x) + (pt.y - a.y) * (b.y - a.y)) / dist(a, b) ** 2
-
-  const irisWidth = (e) => dist(p(e.sides[0]), p(e.sides[1]))
-  const eye = EYES[side]
-  const centre = p(eye.iris)
-  // both irises are the same size in real life, so the average is steadier
-  const iris = (irisWidth(EYES.right) + irisWidth(EYES.left)) / 2
-  const [cheekA, cheekB] = CHEEKS.map(p)
-
-  const size = Math.round(Math.min(iris * CROP, w, h))
-  const left = Math.round(Math.max(0, Math.min(w - size, centre.x - size / 2)))
-  const top = Math.round(Math.max(0, Math.min(h - size, centre.y - size / 2)))
-  const photo = document.createElement('canvas')
-  photo.width = photo.height = size
-  photo.getContext('2d').drawImage(frame, left, top, size, size, 0, 0, size, size)
-
+  const px = view.side / n // video pixels in one frame pixel
+  const at = last || found
+  const photo = cutOut(frame, found)
   return {
     photo,
-    size,
-    iris,
-    centre,
-    faceCentre: { x: (cheekA.x + cheekB.x) / 2, y: (cheekA.y + cheekB.y) / 2 },
-    faceWidth: dist(cheekA, cheekB),
-    open: dist(p(eye.lids[0]), p(eye.lids[1])) / iris,
-    gaze: along(centre, p(eye.corners[0]), p(eye.corners[1])),
-    turn: along(p(NOSE), cheekA, cheekB),
+    size: photo.width,
+    iris: at.r * 2 * px,
+    centre: { x: left + at.x * px, y: top + at.y * px },
+    open: found.open,
+    nose: found.nose,
     ...photoStats(photo),
+    found,
   }
+}
+
+// the circle wobbles a bit from frame to frame even when nothing moves, so average it with
+// the one before. not when it jumped, then the eye really moved
+function steady(now, before) {
+  if (!before || Math.hypot(now.x - before.x, now.y - before.y) > now.r * 0.3) return now
+  const mix = (key) => (now[key] + before[key]) / 2
+  return { x: mix('x'), y: mix('y'), r: mix('r') }
+}
+
+// a copy of the frame findEye just looked at
+export function copyFrame(to) {
+  to.width = to.height = frame.width
+  to.getContext('2d').drawImage(frame, 0, 0)
+  return to
+}
+
+// looks at the frame we keep once more, slowly, and cuts the photo out again
+export async function finalPhoto(picture, eye) {
+  const found = await lookClosely(picture, eye.found)
+  const photo = cutOut(picture, found)
+  return { ...eye, photo, size: photo.width, open: found.open, spread: found.spread }
+}
+
+function cutOut(picture, { x, y, r }) {
+  const n = picture.width
+  const size = Math.max(1, Math.round(Math.min(r * 2 * CROP, n)))
+  const inside = (v) => Math.round(Math.max(0, Math.min(n - size, v - size / 2)))
+  const photo = document.createElement('canvas')
+  photo.width = photo.height = size
+  photo.getContext('2d').drawImage(picture, inside(x), inside(y), size, size, 0, 0, size, size)
+  return photo
 }
 
 // the model was trained on 224x224, so this is exactly what it will see.

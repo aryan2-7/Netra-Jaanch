@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, Sun, ScanFace, Smartphone } from 'lucide-react';
+import { Camera, Sun, ScanEye, Smartphone } from 'lucide-react';
 import { TopBar } from '../TopBar.jsx';
 import { GuidePicture } from '../GuidePicture.jsx';
 import { EyePairIndicator } from '../EyePairIndicator.jsx';
@@ -31,6 +31,7 @@ export function PhotoScreen({
   const [activeEye, setActiveEye] = useState('right');
   const [mode, setMode] = useState('intro'); // 'intro' | 'camera'
   const [loading, setLoading] = useState(false);
+  const [lookedFar, setLookedFar] = useState(false); // one countdown is enough for both eyes
   const fileInputRef = useRef(null);
 
   const eyeState = state[activeEye];
@@ -143,7 +144,15 @@ export function PhotoScreen({
   // Screen 5 — real camera in Live Mode
   if (mode === 'camera' && !useMockData) {
     if (!loading) {
-      return <EyeCamera eye={activeEye} lang={lang} onDone={handleEyePhoto} />;
+      return (
+        <EyeCamera
+          eye={activeEye}
+          lang={lang}
+          lookFar={!lookedFar}
+          onLookedFar={() => setLookedFar(true)}
+          onDone={handleEyePhoto}
+        />
+      );
     }
     return (
       <section className="flex flex-col flex-1 min-h-dvh bg-paper text-ink items-center justify-center gap-4 px-6">
@@ -175,10 +184,10 @@ export function PhotoScreen({
         />
 
         <p className="text-center text-[22px] leading-[1.3] font-semibold px-5 pb-3 text-white">
-          {t(lang, 'cameraFaceInRing')}
+          {t(lang, 'cameraEyeInRing')}
         </p>
 
-        {/* Camera viewport with face ring overlay */}
+        {/* Camera viewport with eye ring overlay */}
         <div className="relative flex-1 min-h-[280px] bg-[#40343A] flex items-center justify-center overflow-hidden p-3">
           {eyeState.photoPreviewUrl ? (
             <img
@@ -197,30 +206,21 @@ export function PhotoScreen({
             viewBox="0 0 300 360"
             aria-hidden="true"
           >
-            <ellipse
-              cx="150"
-              cy="180"
-              rx="118"
-              ry="160"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="3"
-            />
+            <circle cx="150" cy="180" r="126" fill="none" stroke="#FFFFFF" strokeWidth="3" />
             <path
-              d="M150 20A118 160 0 0 1 268 180"
+              d="M150 54A126 126 0 0 1 276 180"
               fill="none"
               stroke="#FFFFFF"
               strokeWidth="10"
               strokeLinecap="round"
             />
-            <circle
-              cx={activeEye === 'right' ? 103 : 197}
-              cy="160"
-              r="15"
+            <path
+              d="M78 180Q150 112 222 180Q150 248 78 180Z"
               fill="none"
               stroke="#FFFFFF"
               strokeWidth="3"
             />
+            <circle cx="150" cy="180" r="26" fill="none" stroke="#FFFFFF" strokeWidth="3" />
           </svg>
 
           {/* Inline waiting-eye loader while checking photo */}
@@ -369,8 +369,8 @@ export function PhotoScreen({
             <span>{t(lang, 'photoTipLight')}</span>
           </li>
           <li className="flex items-center gap-3">
-            <ScanFace className="w-7 h-7 text-brand shrink-0" strokeWidth={2.2} />
-            <span>{t(lang, 'photoTipFace')}</span>
+            <ScanEye className="w-7 h-7 text-brand shrink-0" strokeWidth={2.2} />
+            <span>{t(lang, 'photoTipEye')}</span>
           </li>
           <li className="flex items-center gap-3">
             <Smartphone className="w-7 h-7 text-brand shrink-0" strokeWidth={2.2} />

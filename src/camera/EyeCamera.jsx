@@ -12,14 +12,17 @@ const MAIN = 'w-full min-h-[64px] px-4 rounded-[20px] bg-white text-ink text-[22
 const OTHER = 'w-full min-h-[56px] px-4 rounded-[20px] border-2 border-white/70 text-white text-[20px] font-bold active:bg-white/20'
 
 // Takes the photo of one eye. eye is the person's own 'right' or 'left'.
+// lookFar starts with the "look far away" countdown. once per person is enough, onLookedFar
+// is called when it is done.
 // onDone gets the 224x224 canvas the model needs, or null if they went back.
-export function EyeCamera({ eye, lang, onDone }) {
+export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, onDone }) {
   const video = useRef(null)
   const overlay = useRef(null)
   const capture = useRef(null)
   const [view, setView] = useState('camera') // 'camera' | 'confirm' | 'problem'
-  const [now, setNow] = useState({ far: 'lookFar', count: null, tell: 'loading', checks: {} })
+  const [now, setNow] = useState({ far: lookFar ? 'lookFar' : 'loading', count: null, tell: 'loading', checks: {} })
   const [photo, setPhoto] = useState(null)
+  const [otherEye, setOtherEye] = useState(false) // it looked like the wrong eye
   const [why, setWhy] = useState('other')
   const text = TEXT[lang]
 
@@ -28,8 +31,10 @@ export function EyeCamera({ eye, lang, onDone }) {
       video: video.current,
       overlay: overlay.current,
       side: eye,
+      lookFar,
+      onLookedFar,
       onChange: setNow,
-      onPhoto: (best) => { setPhoto(best.photo); setView('confirm') },
+      onPhoto: (best) => { setPhoto(best.photo); setOtherEye(best.otherEye); setView('confirm') },
       onFail: (reason) => { setWhy(reason); setView('problem') },
     })
     capture.current = mine
@@ -66,6 +71,10 @@ export function EyeCamera({ eye, lang, onDone }) {
         <div className="relative flex-1 min-h-0 bg-black overflow-hidden">
           <video ref={video} playsInline muted className="absolute inset-0 w-full h-full object-cover" />
           <canvas ref={overlay} className="absolute inset-0 w-full h-full" />
+          {/* which way the nose should be, so they don't photograph the other eye */}
+          <span className={`absolute bottom-3 px-3 py-1 rounded-full bg-black/60 text-[18px] font-semibold ${eye === 'right' ? 'right-3' : 'left-3'}`}>
+            {eye === 'right' ? `${text.nose} →` : `← ${text.nose}`}
+          </span>
         </div>
 
         <ul className="grid grid-cols-4 px-2 pt-3 pb-5 flex-none">
@@ -95,6 +104,11 @@ export function EyeCamera({ eye, lang, onDone }) {
               ref={(box) => { box?.replaceChildren(photo) }}
               className="flex-1 min-h-0 flex items-center justify-center [&>canvas]:max-w-full [&>canvas]:max-h-full [&>canvas]:w-[340px] [&>canvas]:aspect-square [&>canvas]:object-contain [&>canvas]:rounded-2xl"
             />
+            {otherEye && (
+              <p className="rounded-2xl bg-gold text-ink px-4 py-3 text-center text-[20px] leading-[1.3] font-bold">
+                {text.otherEye}<br />{text[`${eye}Really`]}
+              </p>
+            )}
             <p className="text-center text-[22px] leading-[1.3] font-semibold">{text.isClear}</p>
             <button type="button" className={MAIN} onClick={() => onDone(forModel(photo))}>{text.use}</button>
             <button type="button" className={OTHER} onClick={again}>{text.retake}</button>

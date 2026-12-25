@@ -15,6 +15,7 @@ for (const l of ['ne', 'en']) {
 let lang = localStorage.lang || 'ne'
 let side = 'right'
 let photos = {}
+let lookedFar = false // one countdown is enough for both eyes
 let capture
 let best
 
@@ -41,6 +42,8 @@ function startEye(which) {
     video,
     overlay: $('overlay'),
     side,
+    lookFar: !lookedFar,
+    onLookedFar: () => { lookedFar = true },
     onChange: showCamera,
     onPhoto: confirmPhoto,
     onFail: fail,
@@ -51,6 +54,8 @@ function startEye(which) {
 
 function takePhoto() {
   $('which').textContent = $('farWhich').textContent = t(side)
+  $('nose').textContent = side === 'right' ? `${t('nose')} →` : `← ${t('nose')}`
+  $('nose').className = side
   show('camera')
   capture.start()
 }
@@ -73,10 +78,10 @@ function fail(why) {
 function showNumbers(eye, view) {
   $('numbers').hidden = false
   $('numbers').textContent = `video ${video.videoWidth}x${video.videoHeight}\n` + (eye
-    ? `size ${eye.size} (need ${Math.round(view.need)})\nface ${(eye.faceWidth / view.w).toFixed(2)}\n` +
-      `light ${eye.light.toFixed(0)}  contrast ${eye.contrast.toFixed(0)}\nglare ${eye.glare.toFixed(3)}\nsharp ${eye.sharp.toFixed(1)}\n` +
-      `open ${eye.open.toFixed(2)}\ngaze ${eye.gaze.toFixed(2)}  turn ${eye.turn.toFixed(2)}`
-    : 'no face')
+    ? `size ${eye.size}\niris ${(eye.iris / view.side).toFixed(2)} of the screen\n` +
+      `light ${eye.light.toFixed(0)}  contrast ${eye.contrast.toFixed(0)}\nglare ${eye.glare.toFixed(3)}\nsharp ${eye.sharp.toFixed(1)}  moving ${eye.moving.toFixed(1)}\n` +
+      `open ${eye.open.toFixed(2)}\nnose right ${eye.noseRight.toFixed(2)}`
+    : 'no eye')
 }
 
 // ---------- after the photo
@@ -89,6 +94,8 @@ function confirmPhoto(eye) {
   best = eye
   $('confirmTitle').textContent = t(side)
   put('taken', best.photo)
+  $('other').hidden = !best.otherEye
+  $('other').innerText = `${t('otherEye')}\n${t(side + 'Really')}`
   show('confirm')
 }
 
@@ -132,7 +139,7 @@ async function checkPhotos() {
 }
 
 $('lang').onclick = () => setLang(lang === 'ne' ? 'en' : 'ne')
-$('go').onclick = $('again').onclick = () => { photos = {}; startEye('right') }
+$('go').onclick = $('again').onclick = () => { photos = {}; lookedFar = false; startEye('right') }
 $('retry').onclick = $('retake').onclick = takePhoto
 $('use').onclick = usePhoto
 

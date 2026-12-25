@@ -78,11 +78,11 @@ export const DICTIONARY = {
 
     // Screen 4 & 5: Before the photo + Camera
     photoTipLight: 'उज्यालो ठाउँमा बस्नुहोस्',
-    photoTipFace: 'पूरै अनुहार देखिनुपर्छ',
-    photoTipDistance: 'फोन ३० से.मि. टाढा राख्नुहोस्',
+    photoTipEye: 'एउटा आँखा मात्र, पूरै अनुहार होइन',
+    photoTipDistance: 'फोन २० से.मि. टाढा राख्नुहोस्',
     photoGlassesTip: 'चश्मा लगाएको भए खोल्नुहोस्।',
     openCamera: 'क्यामेरा खोल्नुहोस्',
-    cameraFaceInRing: 'अनुहार घेराभित्र राख्नुहोस्',
+    cameraEyeInRing: 'आँखा घेराभित्र राख्नुहोस्',
     cameraLiveLabel: 'लाइभ क्यामेरा',
     cameraLookFar: 'टाढाको कुनै चीज हेर्नुहोस्',
     cameraChecks: {
@@ -223,11 +223,11 @@ export const DICTIONARY = {
     goNowAction: 'Create urgent referral slip',
 
     photoTipLight: 'Sit in bright, even light',
-    photoTipFace: 'Keep the whole face visible',
-    photoTipDistance: 'Hold the phone 30 cm away',
+    photoTipEye: 'One eye, not the whole face',
+    photoTipDistance: 'Hold the phone 20 cm away',
     photoGlassesTip: 'Remove glasses before the photo.',
     openCamera: 'Open camera',
-    cameraFaceInRing: 'Keep face inside the ring',
+    cameraEyeInRing: 'Keep the eye inside the ring',
     cameraLiveLabel: 'Live camera',
     cameraLookFar: 'Look at something far away',
     cameraChecks: {

@@ -43,9 +43,9 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         // Model v2 is ~17.1 MB and ONNX WASM files add ~15 MB (~32 MB total).
-        // Keep mjs + webp so MediaPipe/ONNX ES modules and stand-in/3D images work offline.
+        // Keep mjs + webp so the ONNX ES modules and stand-in/3D images work offline.
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webp,woff2,mp3,ogg,onnx,json,wasm,task}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webp,woff2,mp3,ogg,onnx,json,wasm}'],
       },
     }),
   ],
