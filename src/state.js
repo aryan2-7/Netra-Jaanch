@@ -2,7 +2,7 @@
  * Netra Jaanch — Single Screening State Machine (aligned with blueprint)
  *
  * Step flow:
- *   start -> questions (4 safety questions, 1 at a time) -> (go_now OR photo) -> test -> result -> slip
+ *   start -> questions (2 safety questions, 1 at a time) -> (go_now OR photo) -> test -> result -> slip
  *   go_now -> slip (skips photo & vision test for urgent same-day care)
  *
  * IMPORTANT:
@@ -62,8 +62,6 @@ export function createInitialState(overrides = {}) {
     date: new Date().toISOString(),
     urgentFlags: {
       pain: false,
-      redness: false,
-      injury: false,
       suddenVisionLoss: false,
     },
     right: createEmptyEyeState(),

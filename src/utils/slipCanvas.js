@@ -207,14 +207,10 @@ function loadLocalImage(src) {
 function formatUrgentKey(key, isNe) {
   const mapEn = {
     pain: 'Eye pain',
-    redness: 'Red eye',
-    injury: 'Recent eye injury',
     suddenVisionLoss: 'Sudden vision loss',
   };
   const mapNe = {
     pain: 'आँखा दुख्नु',
-    redness: 'आँखा रातो हुनु',
-    injury: 'आँखामा चोट लाग्नु',
     suddenVisionLoss: 'एक्कासी कम देख्नु',
   };
   return (isNe ? mapNe : mapEn)[key] || key;

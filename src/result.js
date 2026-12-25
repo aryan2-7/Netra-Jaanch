@@ -4,7 +4,7 @@
  * All referral decisions live ONLY in this file (no duplicated rules in screens or state.js).
  *
  * Team rules enforced here:
- *   1. Urgent flag (pain, redness, injury, suddenVisionLoss) -> immediate "go_now", skips tests.
+ *   1. Urgent flag (pain, suddenVisionLoss) -> immediate "go_now", skips tests.
  *   2. Left and right mean the PERSON's left and right eyes (not the screen's).
  *   3. `null` means not tested yet. Do NOT show a final result until BOTH eyes have a
  *      finalized photo result AND a vision result (unless urgent).
@@ -22,8 +22,6 @@ export const MAX_UNSURE_ATTEMPTS = 2;
 
 export const URGENT_FLAG_KEYS = /** @type {const} */ ([
   'pain',
-  'redness',
-  'injury',
   'suddenVisionLoss',
 ]);
 

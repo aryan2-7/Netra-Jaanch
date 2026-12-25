@@ -54,24 +54,14 @@ export const DICTIONARY = {
     consentExtra: 'बिरामीको नाम, फोन वा ठेगाना नराख्नुहोस्।',
     startButton: 'जाँच सुरु गर्नुहोस्',
 
-    // Screen 2: Safety questions (1 at a time, 4 total)
+    // Screen 2: Safety questions (1 at a time, 2 total)
     yes: 'छ',
     no: 'छैन',
     urgentFlags: {
       pain: {
         question: 'आँखा दुखेको छ?',
         label: 'आँखा दुख्नु',
-        hint: 'आँखा भित्र वा वरिपरि दुखाइ हुनु',
-      },
-      redness: {
-        question: 'आँखा रातो भएको छ?',
-        label: 'आँखा रातो हुनु',
-        hint: 'आँखा रातो वा सुन्निएको देखिनु',
-      },
-      injury: {
-        question: 'आँखामा चोट लागेको छ?',
-        label: 'आँखामा चोट लाग्नु',
-        hint: 'भर्खरै चोट, कोतरिनु वा केही पस्नु',
+        hint: 'आँखाभित्र, वरिपरि वा चोट लागेर दुखेको',
       },
       suddenVisionLoss: {
         question: 'एक्कासी कम देखिन थालेको छ?',
@@ -219,17 +209,7 @@ export const DICTIONARY = {
       pain: {
         question: 'Is the eye painful?',
         label: 'Eye pain',
-        hint: 'Hurting or throbbing inside or around the eye',
-      },
-      redness: {
-        question: 'Is the eye red?',
-        label: 'Red eye',
-        hint: 'Noticeable redness or swelling',
-      },
-      injury: {
-        question: 'Has there been an eye injury?',
-        label: 'Recent eye injury',
-        hint: 'Hit, scratch, dust or chemical splash',
+        hint: 'In or around the eye, or from an injury',
       },
       suddenVisionLoss: {
         question: 'Has sight dropped suddenly?',

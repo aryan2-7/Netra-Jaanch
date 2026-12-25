@@ -1,18 +1,12 @@
 import { useState } from 'react';
 import { TopBar } from '../TopBar.jsx';
+import { QuestionPicture } from '../QuestionPicture.jsx';
 import { URGENT_FLAG_KEYS } from '../../result.js';
 import { t, toLocalDigits } from '../../i18n.js';
 
-const QUESTION_PICTURES = {
-  pain: '/pictures/q-pain.webp',
-  redness: '/pictures/q-red.webp',
-  injury: '/pictures/q-injury.webp',
-  suddenVisionLoss: '/pictures/q-sudden.webp',
-};
-
 /**
- * Screen 2 — Safety questions, ONE question at a time (4 total).
- * Always asks all 4, then triggers `onComplete()` which opens "Go to hospital today"
+ * Screen 2 — Safety questions, ONE question at a time (2 total).
+ * Always asks both, then triggers `onComplete()` which opens "Go to hospital today"
  * if ANY answer was YES (छ).
  */
 export function QuestionsScreen({ state, onSetFlag, onBackToStart, onComplete }) {
@@ -75,11 +69,7 @@ export function QuestionsScreen({ state, onSetFlag, onBackToStart, onComplete })
         key={key}
         className={`${dirClass} flex-1 overflow-y-auto px-5 py-4 flex flex-col items-center justify-center text-center gap-4`}
       >
-        <img
-          src={QUESTION_PICTURES[key]}
-          alt=""
-          className="w-[196px] h-[164px] object-contain"
-        />
+        <QuestionPicture name={key} />
 
         <h1 className="text-[30px] leading-[1.25] font-bold text-ink text-balance">
           {t(lang, `urgentFlags.${key}.question`)}

@@ -10,9 +10,12 @@ import {
   isEyePhotoFinalized,
   shouldShowResult,
   computeIsFake,
+  URGENT_FLAG_KEYS,
 } from './result.js';
+import { t } from './i18n.js';
+import { createInitialState, screeningReducer } from './state.js';
 
-const baseFlags = { pain: false, redness: false, injury: false, suddenVisionLoss: false };
+const baseFlags = { pain: false, suddenVisionLoss: false };
 
 function makeEye(overrides = {}) {
   return {
@@ -113,4 +116,35 @@ test('isFake stays true if even one eye value is mock', () => {
     left: makeEye({ photoSource: 'real', visionSource: 'real' }),
   };
   assert.equal(computeIsFake(s), true);
+});
+
+test('there are two urgent questions, with words in both languages', () => {
+  assert.deepEqual(URGENT_FLAG_KEYS, ['pain', 'suddenVisionLoss']);
+  assert.deepEqual(Object.keys(createInitialState().urgentFlags), [...URGENT_FLAG_KEYS]);
+  const signs = {
+    ne: [['दुखेको'], ['एक्कासी']],
+    en: [['painful'], ['suddenly']],
+  };
+  for (const lang of ['ne', 'en']) {
+    URGENT_FLAG_KEYS.forEach((key, i) => {
+      for (const word of signs[lang][i]) {
+        assert.ok(t(lang, `urgentFlags.${key}.question`).includes(word), `${lang} ${key} ${word}`);
+      }
+      for (const part of ['label', 'hint']) {
+        const path = `urgentFlags.${key}.${part}`;
+        assert.ok(t(lang, path) && t(lang, path) !== path, `${lang} ${path}`);
+      }
+    });
+  }
+});
+
+test('a YES to either question goes to the hospital screen, two NOs go to the photo', () => {
+  for (const [first, second] of [[true, false], [false, true], [true, true], [false, false]]) {
+    let s = createInitialState();
+    s = screeningReducer(s, { type: 'SET_URGENT_FLAG', key: URGENT_FLAG_KEYS[0], value: first });
+    s = screeningReducer(s, { type: 'SET_URGENT_FLAG', key: URGENT_FLAG_KEYS[1], value: second });
+    s = screeningReducer(s, { type: 'SUBMIT_QUESTIONS' });
+    assert.equal(s.step, first || second ? 'go_now' : 'photo');
+    assert.equal(evaluateScreening(s).status, first || second ? 'go_now' : 'incomplete');
+  }
 });
