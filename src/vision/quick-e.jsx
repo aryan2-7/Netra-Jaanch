@@ -59,23 +59,6 @@ function LetterE({ px, size, direction }) {
   )
 }
 
-// stand-in until the real picture is made
-function ArmPicture() {
-  return (
-    <svg viewBox="0 0 320 170" aria-hidden="true" className="max-h-[190px] w-full" fill="none"
-      stroke="#2A1420" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 168V146Q20 118 52 116H84Q110 118 112 146V168" fill="#003893" />
-      <circle cx="68" cy="66" r="42" fill="#E8B796" />
-      <path d="M26 62Q26 22 68 22Q104 22 110 54Q80 58 66 44Q50 62 26 62Z" fill="#2A1420" />
-      <circle cx="94" cy="68" r="4" fill="#2A1420" stroke="none" />
-      <path d="M92 132L236 112" stroke="#2A1420" strokeWidth="27" />
-      <path d="M92 132L236 112" stroke="#E8B796" strokeWidth="17" />
-      <rect x="236" y="34" width="26" height="104" rx="8" fill="#fff" />
-      <path d="M124 68H218M136 57L124 68L136 79M206 57L218 68L206 79" stroke="#BE1440" />
-    </svg>
-  )
-}
-
 function Letter({ px, size, name }) {
   const { w, d } = LETTERS[name]
   return (
@@ -85,8 +68,9 @@ function Letter({ px, size, name }) {
   )
 }
 
-// kind: 'letters' or 'e' for people who do not know the letters. startNow: the app shows its own first page
-export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, onDone, children }) {
+// kind: 'letters' or 'e' for people who do not know the letters. startNow: the app shows its own first page.
+// picture: shows what to do, also while it counts down
+export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, picture, onDone, children }) {
   const t = TEXT[lang]
   const [phase, setPhase] = useState(startNow ? 3 : 'intro') // intro, 3, 2, 1, test
   const [answers, setAnswers] = useState([])
@@ -137,7 +121,7 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, o
       <section className="flex flex-1 flex-col justify-between gap-5 p-5">
         <div className="flex flex-col gap-5">
           <h1 className="text-[30px] font-bold leading-tight">{t.eye[eye]}</h1>
-          <ArmPicture />
+          {picture}
           <ol className="flex flex-col gap-3 text-[21px] font-semibold leading-snug">
             {[t.arm, t.cover[eye], kind === 'e' ? t.swipe : t.choose].map((line, i) => (
               <li key={line} className="flex items-start gap-3">
@@ -161,6 +145,7 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, o
   if (phase !== 'test') {
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-4 bg-white p-6 text-center">
+        {picture}
         <p className="text-[96px] font-bold leading-none text-brand">{lang === 'ne' ? ' १२३'[phase] : phase}</p>
         <p className="text-[24px] font-bold">{t.cover[eye]}</p>
       </section>

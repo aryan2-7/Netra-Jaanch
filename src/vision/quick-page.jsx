@@ -8,6 +8,7 @@ import { toSnellen } from './acuity.js'
 import { LETTERS } from './letters.js'
 import { load } from './real-size.js'
 import { MatchPhone } from './match-phone.jsx'
+import { GuidePicture } from '../components/GuidePicture.jsx'
 
 const UI = {
   ne: {
@@ -123,7 +124,7 @@ function Page() {
       {setup
         ? <MatchPhone lang={lang} onDone={() => setSetup(false)} />
         : eye
-        ? <QuickE key={eye + kindOf} eye={eye} kind={kindOf} lang={lang} onDone={finish}>
+        ? <QuickE key={eye + kindOf} eye={eye} kind={kindOf} lang={lang} onDone={finish} picture={<GuidePicture name="test" mirrored={eye === 'left'} letter={kindOf} />}>
             {eye === 'right' && <button type="button" onClick={() => setKindOf(kindOf === 'e' ? 'letters' : 'e')} className="min-h-11 text-[17px] font-bold text-brand underline">{kindOf === 'e' ? u.toLetters : u.toE}</button>}
             {eye === 'right' && <button type="button" onClick={() => setSetup(true)} className="min-h-11 text-[17px] font-bold text-brand underline">{load().matched ? u.ready : u.setup}</button>}
           </QuickE>

@@ -37,6 +37,8 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
     onBack();
   }
 
+  const picture = <GuidePicture name="test" mirrored={activeEye === 'left'} letter={kind} />;
+
   if (mode === 'match') {
     return (
       <section className="flex flex-col flex-1 min-h-dvh bg-paper text-ink">
@@ -55,6 +57,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
           kind={kind}
           lang={lang}
           startNow
+          picture={picture}
           onDone={(result) => {
             if (!result) setMode('intro');
             else finishEye(result.pass ? 'pass' : 'refer', useMockData ? 'mock' : 'real');
@@ -84,7 +87,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
           {t(lang, activeEye === 'right' ? 'testRightHeading' : 'testLeftHeading')}
         </h1>
 
-        <GuidePicture name="test" mirrored={activeEye === 'left'} letter={kind} />
+        {picture}
 
         <p className="text-[21px] leading-[1.4] font-medium text-ink">
           {t(lang, activeEye === 'right' ? 'testCoverRightGuide' : 'testCoverLeftGuide')}
