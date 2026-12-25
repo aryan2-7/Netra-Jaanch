@@ -23,6 +23,7 @@ const CROP = 1.5
 let finder
 let loading
 let stream
+let asked = 0 // goes up every time the camera is asked for or stopped
 const frame = document.createElement('canvas')
 const small = document.createElement('canvas')
 const grey = document.createElement('canvas')
@@ -51,16 +52,21 @@ async function makeFinder() {
 
 export async function startCamera(video) {
   if (stream && stream.getVideoTracks()[0].readyState === 'live') return
+  const mine = ++asked
   // ask for 4k, the eye is a tiny part of the picture. phone gives whatever it has
-  stream = await navigator.mediaDevices.getUserMedia({
+  const got = await navigator.mediaDevices.getUserMedia({
     audio: false,
     video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
   })
+  // they left while the phone was still asking to allow the camera, dont leave it on
+  if (mine !== asked) return got.getTracks().forEach((t) => t.stop())
+  stream = got
   video.srcObject = stream
   await video.play()
 }
 
 export function stopCamera() {
+  asked++
   if (stream) stream.getTracks().forEach((t) => t.stop())
   stream = null
 }
