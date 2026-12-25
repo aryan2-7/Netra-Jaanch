@@ -153,8 +153,30 @@ export const DICTIONARY = {
     // Screen 10: Referral slip
     slipTitle: 'रिफरल पर्ची',
     slipDate: 'मिति',
-    slipHospitalLabel: 'अस्पताल',
-    slipHospitalPending: 'पुष्टि हुन बाँकी',
+    slipHospitalLabel: 'नजिकको आँखा अस्पतालमा रिफर',
+    slipHospitalAny: 'नजिकको आँखा अस्पताल',
+    slipHospitalOr: 'वा',
+    slipHospitalHours: 'जानुअघि खुल्ने समय बुझ्नुहोस्।',
+    slipHospitalFar: 'टाढा भए, पहिले नजिकको अस्पतालको आकस्मिक कक्षमा जानुहोस्।',
+    slipPhone: 'फोन',
+    slipTime: 'समय',
+    slipWhyLabel: 'किन पठाइएको',
+    slipWhy: {
+      photo_cataract: 'फोटोमा मोतिबिन्दुको सम्भावित संकेत देखियो',
+      photo_unsure_twice: 'फोटो दुई पटक स्पष्ट आएन',
+      vision_refer: 'ठूला अक्षर राम्ररी देखिएन',
+    },
+    slipWhySkipped: 'त्यसैले फोटो र दृष्टि जाँच गरिएन।',
+    slipAnd: 'र',
+    slipEnd: '।',
+    slipBothEyes: 'दुवै आँखा',
+    slipQuestionsLabel: 'सुरक्षा प्रश्न',
+    slipNextLabel: 'अब के गर्ने',
+    slipNextUrgent: 'आजै आँखा अस्पताल जानुहोस्। शिविर नपर्खनुहोस्।',
+    slipNextRefer: 'आँखा अस्पतालमा पूरा जाँच गराउनुहोस्। आँखा दुखे वा एक्कासी कम देखिए, त्यही दिन जानुहोस्।',
+    slipDoctorNote: 'चिकित्सकका लागि: यो फोनबाट गरिएको छोटो जाँच हो। कृपया फेरि जाँच गर्नुहोस्।',
+    slipDistrictAsk: 'कुन जिल्लामा हुनुहुन्छ?',
+    slipDistrictPick: 'जिल्ला छान्नुहोस्',
     slipPrint: 'प्रिन्ट गर्नुहोस्',
     slipSave: 'सेभ गर्नुहोस्',
     slipSaved: 'पर्ची फोटोको रूपमा सेभ भयो।',
@@ -162,7 +184,6 @@ export const DICTIONARY = {
     slipSaveError: 'सेभ गर्न सकिएन। प्रिन्ट वा स्क्रिनसट लिनुहोस्।',
     slipSkippedUrgent: 'छोडिएको (अति जरुरी)',
     slipSkipped: 'छोडिएको',
-    slipNoNameNote: 'बिरामीको नाम एपमा सेभ हुँदैन।',
   },
 
   en: {
@@ -299,8 +320,30 @@ export const DICTIONARY = {
 
     slipTitle: 'Referral slip',
     slipDate: 'Date',
-    slipHospitalLabel: 'Hospital',
-    slipHospitalPending: 'To be confirmed',
+    slipHospitalLabel: 'Refer to the nearest eye hospital',
+    slipHospitalAny: 'Any eye hospital near you',
+    slipHospitalOr: 'or',
+    slipHospitalHours: 'Check the opening hours before you go.',
+    slipHospitalFar: 'If it is far, go to the nearest hospital emergency room first.',
+    slipPhone: 'Phone',
+    slipTime: 'Time',
+    slipWhyLabel: 'Why',
+    slipWhy: {
+      photo_cataract: 'the photo showed a possible cataract sign',
+      photo_unsure_twice: 'the photo was unclear twice',
+      vision_refer: 'the big letters were hard to see',
+    },
+    slipWhySkipped: 'So the photo and vision test were not done.',
+    slipAnd: 'and',
+    slipEnd: '.',
+    slipBothEyes: 'Both eyes',
+    slipQuestionsLabel: 'Safety questions',
+    slipNextLabel: 'What to do next',
+    slipNextUrgent: 'Go to an eye hospital today. Do not wait for a camp.',
+    slipNextRefer: 'Visit an eye hospital for a full check. If the eye hurts or sight drops suddenly, go the same day.',
+    slipDoctorNote: 'For the doctor: this was a quick phone check. Please test again.',
+    slipDistrictAsk: 'Which district are you in?',
+    slipDistrictPick: 'Choose a district',
     slipPrint: 'Print',
     slipSave: 'Save',
     slipSaved: 'Slip saved as PNG image.',
@@ -308,7 +351,6 @@ export const DICTIONARY = {
     slipSaveError: 'Could not save image. Please print or screenshot.',
     slipSkippedUrgent: 'Skipped (urgent)',
     slipSkipped: 'Skipped',
-    slipNoNameNote: 'No patient name is stored.',
   },
 };
 
@@ -335,6 +377,16 @@ export function formatDate(value, lang = 'ne') {
   const d = new Date(value);
   const plain = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   return lang === 'ne' ? `इ.सं. ${toLocalDigits(plain, lang)}` : `${plain} AD`;
+}
+
+/** The time on the slip: "बेलुका ७:५८" or "7:58 PM". */
+export function formatTime(value, lang = 'ne') {
+  const d = new Date(value);
+  const hour = d.getHours();
+  const clock = `${hour % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (lang !== 'ne') return `${clock} ${hour < 12 ? 'AM' : 'PM'}`;
+  const part = hour < 4 || hour >= 20 ? 'राति' : hour < 12 ? 'बिहान' : hour < 16 ? 'दिउँसो' : 'बेलुका';
+  return `${part} ${toLocalDigits(clock, lang)}`;
 }
 
 export function t(lang, key) {
