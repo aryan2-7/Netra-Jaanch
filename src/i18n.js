@@ -116,8 +116,6 @@ export const DICTIONARY = {
     },
     photoNotTested: 'जाँच बाँकी',
     photoContinue: 'दृष्टि जाँचमा जानुहोस्',
-    photoLivePlaceholder:
-      'लाइभ मोड: src/camera/eye-model.js र public/model/ का v2 फाइल जोड्नुहोस्।',
 
     // Screen 6 & 7: Before vision test + Vision test
     testRightHeading: 'दायाँ आँखा जाँच्ने',
@@ -268,8 +266,6 @@ export const DICTIONARY = {
     },
     photoNotTested: 'Not tested',
     photoContinue: 'Continue to vision test',
-    photoLivePlaceholder:
-      'Live mode: Connect src/camera/eye-model.js and copy v2 model files into public/model/.',
 
     testRightHeading: 'Check right eye',
     testLeftHeading: 'Check left eye',
