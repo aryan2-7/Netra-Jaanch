@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "./motion.css";
+
+@font-face {
+  font-family: "Baloo 2";
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/baloo2-devanagari.woff2") format("woff2");
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF;
+}
+
+@font-face {
+  font-family: "Baloo 2";
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/baloo2-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@theme {
+  --color-brand: #003893;
+  --color-brand-dark: #002a70;
+  --color-brand-light: #e6ecf7;
+  --color-crimson: #be1440;
+  --color-gold: #f4c05f;
+  --color-paper: #fdf7ef;
+  --color-blush: #fbe9dc;
+  --color-ink: #2a1420;
+  --color-ink-soft: #5a3a46;
+  --color-urgent: #b3161b;
+  --font-sans: "Baloo 2", system-ui, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #003893;
+    outline-offset: 3px;
+  }
+
+  .nj-red button:focus-visible,
+  .nj-cam button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+}
+
+/* Start screen decorative vessels grow once when the screen opens, then stay still. */
+.ves path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  animation: nj-ves-grow 0.45s ease-out forwards;
+}
+.ves .l1 {
+  animation-delay: 0.25s;
+}
+.ves .l2 {
+  animation-delay: 0.5s;
+}
+.ves .l3 {
+  animation-delay: 0.75s;
+}
+@keyframes nj-ves-grow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ves path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Clean black-on-white printing for referral slip */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-card {
+    box-shadow: none !important;
+    border: 2px solid #000000 !important;
+    margin: 0 auto !important;
+  }
+}
