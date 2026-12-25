@@ -1,0 +1,26 @@
+/* The moving 3D pictures on the photo page and the vision test page (GuidePicture.jsx). */
+.gp { position: relative; width: 100%; max-width: 288px; align-self: center; flex: none; }
+@media (max-height: 800px) { .gp-test { max-width: 246px; } }
+@media (max-height: 700px) { .gp-test { max-width: 190px; } .gp-photo { max-width: 210px; } }
+.gp span { position: absolute; }
+.gp img { display: block; width: 100%; max-width: none; height: auto; user-select: none; animation: 5s linear infinite both; }
+.gp-mirrored, .gp-mirrored .gp-letter { scale: -1 1; }
+.gp-photo .gp-phone { animation-name: gp-come; }
+.gp-test .gp-hand { animation-name: gp-cover; }
+.gp-test .gp-letter { animation-name: gp-smaller; animation-timing-function: ease-in-out; }
+.gp-test { container-type: inline-size; }
+.gp-test img, .gp-reach { animation-duration: 6s; }
+.gp-reach { animation: gp-reach 6s linear infinite both; }
+.gp .gp-dot1, .gp .gp-dot2, .gp .gp-dot3 { animation-name: gp-dot; }
+.gp-test [class^=gp-dot] { animation-name: gp-far; }
+.gp .gp-dot4 { animation-delay: .48s; }
+.gp .gp-dot5 { animation-delay: .64s; }
+.gp .gp-dot2 { animation-delay: .16s; }
+.gp .gp-dot3 { animation-delay: .32s; }
+@keyframes gp-come { 0%, 4% { transform: translateX(13%) rotate(3deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1) } 24%, 52% { transform: none; animation-timing-function: ease-in } 55% { transform: scale(.94); animation-timing-function: cubic-bezier(.2, .7, .3, 1.4) } 61%, 88% { transform: none; animation-timing-function: ease-in-out } 100% { transform: translateX(13%) rotate(3deg) } }
+@keyframes gp-dot { 0%, 26% { opacity: .22; transform: scale(.8); animation-timing-function: ease-out } 30% { opacity: 1; transform: scale(1.3) } 35%, 84% { opacity: 1; transform: none } 92%, 100% { opacity: .22; transform: scale(.8) } }
+@keyframes gp-cover { 0%, 3% { opacity: 0; transform: translate(26%, 34%) rotate(10deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1) } 9% { opacity: 1 } 22%, 88% { opacity: 1; transform: none; animation-timing-function: ease-in } 98%, 100% { opacity: 0; transform: translate(26%, 34%) rotate(10deg) } }
+@keyframes gp-smaller { 0%, 50% { transform: none } 55%, 66% { transform: scale(.68) } 71%, 87% { transform: scale(.42) } 96%, 100% { transform: none } }
+@keyframes gp-reach { 0%, 20% { transform: translate(-19.64cqw, 2.09cqw); animation-timing-function: cubic-bezier(.4, 0, .2, 1) } 40%, 90% { transform: none; animation-timing-function: ease-in-out } 99%, 100% { transform: translate(-19.64cqw, 2.09cqw) } }
+@keyframes gp-far { 0%, 24% { opacity: 0; transform: scale(.6); animation-timing-function: ease-out } 28% { opacity: 1; transform: scale(1.3) } 32%, 78% { opacity: 1; transform: none } 85%, 100% { opacity: 0; transform: scale(.6) } }
+@media (prefers-reduced-motion: reduce) { .gp img, .gp-reach { animation: none; } }

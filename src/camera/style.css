@@ -1,0 +1,98 @@
+:root {
+  --navy: #0c2a3a;
+  --teal: #0e7c86;
+  --mint: #3fbfc9;
+  --orange: #e2683c;
+  --grey: #3c4d57;
+  --paper: #f7f9fa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--paper);
+  color: var(--navy);
+  font: 18px/1.45 system-ui, 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
+}
+
+.page {
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 20px calc(16px + env(safe-area-inset-bottom));
+  padding-top: calc(20px + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 28px; line-height: 1.3; }
+h2 { font-size: 20px; font-weight: 500; color: var(--grey); margin-top: 4px; }
+footer { margin-top: auto; padding-top: 16px; display: grid; gap: 10px; }
+small { text-align: center; font-size: 15px; color: var(--grey); }
+
+button { font: inherit; border: 0; border-radius: 10px; cursor: pointer; }
+.main { background: var(--teal); color: #fff; font-size: 20px; font-weight: 600; min-height: 58px; }
+.other { background: none; color: var(--navy); border: 2px solid #b9c6cd; min-height: 54px; }
+.link { background: none; color: var(--teal); padding: 10px 0 10px 16px; }
+button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.steps { list-style: none; margin: auto 0; }
+.steps li { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid #dbe3e7; }
+.steps li:last-child { border: 0; }
+.steps svg { width: 96px; flex: none; fill: none; stroke: var(--navy); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.steps .mark { stroke: var(--orange); }
+.steps .fill { fill: var(--navy); }
+.steps b { display: block; line-height: 1.35; }
+.steps span { color: var(--grey); font-size: 16px; }
+
+/* camera */
+.dark { background: var(--navy); color: #fff; padding: 0; padding-top: env(safe-area-inset-top); overflow: hidden; }
+.top { padding: 10px 16px 12px; text-align: center; min-height: 84px; }
+.top span { display: block; color: var(--mint); font-size: 16px; }
+.top strong { font-size: 22px; line-height: 1.3; }
+#view { position: relative; flex: 1; min-height: 0; background: #000; overflow: hidden; }
+#video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#video { object-fit: cover; }
+#nose { position: absolute; bottom: 12px; padding: 4px 12px; border-radius: 20px; background: #0009; }
+#nose.right { right: 12px; }
+#nose.left { left: 12px; }
+#numbers { position: absolute; left: 8px; top: 8px; font-size: 12px; background: #000a; padding: 6px; }
+
+#checks { list-style: none; display: flex; padding: 12px 8px calc(14px + env(safe-area-inset-bottom)); }
+#checks li { flex: 1; text-align: center; font-size: 15px; color: #a9bac3; }
+#checks li::before {
+  content: ''; display: block; width: 24px; height: 24px; margin: 0 auto 4px;
+  border: 2px solid #6d8491; border-radius: 50%;
+}
+#checks li.ok { color: #fff; }
+#checks li.ok::before {
+  border-color: var(--mint);
+  background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230c2a3a' stroke-width='3'%3E%3Cpath d='M5 10.5l3.5 3.5L15 7'/%3E%3C/svg%3E");
+}
+
+#camera { position: relative; }
+#far {
+  position: absolute; inset: 0; background: #000; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center;
+}
+#far span { color: #6d8491; }
+#far strong { font-size: 28px; line-height: 1.35; color: #a9bac3; }
+#far b { font-size: 88px; line-height: 1.2; font-weight: 600; color: #6d8491; font-variant-numeric: tabular-nums; }
+
+/* photos */
+.photo { margin-top: 16px; }
+.photo canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; }
+#taken { width: min(100%, 48vh); align-self: center; }
+.ask { font-size: 21px; margin-top: 16px; }
+.pair { display: flex; gap: 14px; }
+.pair figure { flex: 1; }
+figcaption { text-align: center; margin-top: 8px; }
+figcaption small, figcaption a { display: block; }
+figcaption a { color: var(--teal); padding: 8px; }
+.result { font-weight: 600; line-height: 1.35; margin: 6px 0; }
+.result.cataract { color: #b8431b; }
+.note { margin-top: 20px; text-align: center; color: var(--grey); }

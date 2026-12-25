@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netra Jaanch work plan</title>
+<meta name="claude:search" content="A team work plan for building the Netra Jaanch eye screening app in a hackathon final. Tables list each task, how to do it, when it is finished, the owner and the day, with ticks, name boxes and filters. A second part covers a doctor visit: who to ask, questions, a message to copy and a sign-off sheet. White, teal and orange task tracker or checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a202c);--ink:light-dark(#0c2a3a,#eef5f7);--soft:light-dark(#4a5d68,#a9c2cd);--line:light-dark(#d3dee3,#2a4a59);--teal:light-dark(#0b6f79,#4fc9d2);--hot:#e2683c;--pale:light-dark(#e4f2f2,#123543)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Public Sans',Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.12;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;margin:32px 0 6px}p{margin:0 0 14px;max-width:68ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:14px;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+button{font:600 16px 'Public Sans',Arial,sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--teal);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:#0b6f79;border-color:#0b6f79;color:#fff}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.how{color:var(--soft);display:block;margin-top:4px}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{background:#0c2a3a;color:#fff}.top p{color:#c6d8df}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:26px}
+.ar{display:block;font-weight:800;font-size:19px;min-height:29px}.people label{display:block;font-size:15px;color:#c6d8df;margin:12px 0 6px}.people input{width:100%;min-height:46px;font:16px 'Public Sans',Arial,sans-serif;border:0;border-bottom:3px solid #e2683c;background:#173f50;color:#fff;padding:8px 12px;border-radius:6px 6px 0 0}
+.people input::placeholder{color:#a9c2cd}
+.bar{height:12px;background:#24495a;border-radius:9px;margin-top:28px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#e2683c;transition:width .3s}
+@media(max-width:860px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.people{grid-template-columns:1fr;gap:16px}.ar{min-height:0}}
+</style>
+<header class="band top"><h1>Netra Jaanch work plan</h1>
+<p>Dec 23 to 27. Four areas with two roles each, and one working phone demo. Message a doctor tonight: the 26th is a Saturday, so the 24th and 25th are the best days to meet one.</p>
+<div class="people">
+<div><b class="ar">Model</b><label for="o0">Data and checking</label><input id="o0" placeholder="Decide together" autocomplete="off"><label for="o1">Training and export</label><input id="o1" placeholder="Decide together" autocomplete="off"></div>
+<div><b class="ar">Camera + vision test</b><label for="o2">Camera and photo checks</label><input id="o2" placeholder="Decide together" autocomplete="off"><label for="o3">Vision test</label><input id="o3" placeholder="Decide together" autocomplete="off"></div>
+<div><b class="ar">App</b><label for="o4">Screens and joining</label><input id="o4" placeholder="Decide together" autocomplete="off"><label for="o5">Nepali and offline</label><input id="o5" placeholder="Decide together" autocomplete="off"></div>
+<div><b class="ar">Doctor + testing</b><label for="o6">Doctor</label><input id="o6" placeholder="Decide together" autocomplete="off"><label for="o7">Photo checks and user tests</label><input id="o7" placeholder="Decide together" autocomplete="off"></div>
+</div>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div><p id="count" aria-live="polite" style="margin:10px 0 0"></p>
+</header>
+
+<style>
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+#work td:first-child{width:52px}#work input{width:26px;height:26px;accent-color:#0b6f79;margin:0}
+#work .c1{width:48%}#work b{font-size:16px}#work .day{white-space:nowrap;font-weight:600}
+#work tr.g td{background:var(--pale);font-weight:800;font-size:19px;padding:12px;border:0}
+#work tr.done td:not(:first-child){opacity:.55}#work tr.must b::after{content:"Must have";font-size:13px;font-weight:600;color:#0c2a3a;background:#f3a585;border-radius:99px;padding:2px 9px;margin-left:8px;white-space:nowrap}
+@media(max-width:760px){#work td,#work td:first-child,#work .c1{width:auto}#work tr.g{padding:0;margin-top:14px}#work tr.g td{padding:12px}#work tr.g td::before{display:none}}
+</style>
+<style>#small td:first-child{width:52px}#small input{width:26px;height:26px;accent-color:#0b6f79;margin:0}#small tr.g td{background:var(--pale);font-weight:800;font-size:19px;padding:12px;border:0}#small tr.done td:not(:first-child){opacity:.55}#small .j{width:56%}#small .dy{white-space:nowrap;font-weight:600;width:90px}.pp{margin-top:34px}.ph{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;background:#0c2a3a;color:#fff;padding:14px 18px;border-radius:10px 10px 0 0}.pp h3{font-size:19px;margin:22px 0 4px}.pp h3 span{font-weight:400;color:var(--soft)}.ph h2{margin:0;font-size:22px}.ph p{margin:0;color:#c6d8df;font-size:15px}.ph button{color:#fff;border-color:#4fc9d2}#small .now{font-weight:600;color:var(--teal)}
+@media(max-width:760px){#small td,#small td:first-child,#small .j,#small .dy{width:auto}#small tr.g{padding:0;margin-top:14px}#small tr.g td::before{display:none}}</style>
+<main><section class="band"><h2>Each role’s work</h2>
+<p>There are eight roles, two in each area. Decide together who takes which, then type the names at the top. Each name you add also gets a button here that shows only that person’s jobs. Jobs marked “Start now” wait for nobody.</p>
+<div class="f" id="ppl" role="group" aria-label="Show one area or person"></div>
+<p style="margin:14px 0 0"><button id="cpp">Copy this list</button> <span id="pmsg" role="status"></span></p><div id="small"></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><h2>The main tasks and deadlines</h2>
+<p>“Must have” tasks are enough for a working demo on their own. If time runs out, finish those first.</p>
+<div class="f" id="days" role="group" aria-label="Filter by day"></div>
+<table id="work" class="stack"><thead><tr><th>Done</th><th>Task</th><th>Role or owner</th><th>Finished when</th><th>Due</th></tr></thead><tbody></tbody></table>
+<p style="margin-top:20px"><button id="copy">Copy this list for group chat</button> <span id="cmsg" role="status"></span></p>
+</section>
+
+<style>.doc{background:var(--pale)}.doc td,.doc .stack tr{border-color:light-dark(#b9d3d6,#2f5363)}.msg{background:var(--bg);padding:20px 22px;border-radius:12px;white-space:pre-wrap;max-width:760px;margin:10px 0 14px}</style>
+<section class="band doc"><h2>Talking with a doctor</h2>
+<p>You need an ophthalmologist, or an ophthalmic assistant or optometrist if none is free. Ask for 20 minutes. You want a check on your rules and wording, not approval of the app.</p>
+
+<h3>Who to ask, in this order</h3>
+<table class="stack"><thead><tr><th>Try</th><th>How to reach them</th><th>Why</th></tr></thead><tbody>
+<tr><td><b>Someone you know</b></td><td>Post in family, college and club groups tonight: “Does anyone know an eye doctor?”</td><td>Fastest route to a call</td></tr>
+<tr><td><b>Dhulikhel Hospital eye department</b></td><td>Ask a KU teacher to introduce you, or go to the eye OPD desk</td><td>It is KU’s teaching hospital</td></tr>
+<tr><td><b>Tilganga Institute of Ophthalmology</b></td><td>Call or visit the front desk and ask for the outreach or research team</td><td>They run cataract outreach</td></tr>
+<tr><td><b>Hack-A-Week organisers</b></td><td>Ask if any health mentor or judge can help teams, and if that is allowed</td><td>They may already have contacts</td></tr>
+</tbody></table>
+
+<h3>Message to send</h3>
+<div class="msg" id="msg">Namaste Doctor,
+
+We are four engineering students in the Hack-A-Week finals. We are building Netra Jaanch, a phone app that helps families and health volunteers notice possible cataract and refer the person to an eye hospital. It does not diagnose.
+
+We want to be sure our referral rules are safe before we show it to anyone. Could you spare 20 minutes on the 24th or 25th, by phone or in person? We will bring a short list of questions and a working screen, and no patient information.
+
+If you are busy, a colleague’s name would help us just as much.
+
+Thank you,</div>
+<button id="copym">Copy message</button> <span id="mmsg" role="status"></span>
+
+<h3>What to ask, and what the answer changes</h3>
+<table class="stack"><thead><tr><th>Question</th><th>Why we ask</th><th>What it changes</th></tr></thead><tbody>
+<tr><td><b>At what vision level should we refer: 6/60, 6/18 or something else?</b></td><td>A strict cut-off misses people. A loose one sends too many.</td><td>Pass or refer rule</td></tr>
+<tr><td><b>Which signs need a doctor the same day?</b></td><td>Pain, redness, injury or sudden vision loss should never wait for a camp.</td><td>“Go now” screen before the test</td></tr>
+<tr><td><b>What can a normal phone photo show, and what can it not?</b></td><td>Early cataract may be invisible. Glare can look like cataract.</td><td>Photo rules, and what we claim</td></tr>
+<tr><td><b>Is a vision test at arm’s length useful for older people?</b></td><td>They may see poorly up close and still see well far away.</td><td>Test distance, and glasses on or off</td></tr>
+<tr><td><b>How should we handle someone who already had cataract surgery?</b></td><td>The model may read a lens implant wrongly.</td><td>One extra question at the start</td></tr>
+<tr><td><b>Would you label these 20 eye photos without seeing our result?</b></td><td>It shows how often we agree with a doctor.</td><td>One honest number to share</td></tr>
+<tr><td><b>Is the wording on our slip and result screens safe?</b></td><td>“Looks fine” could stop someone from getting care.</td><td>Every result sentence</td></tr>
+<tr><td><b>May we use your name and words when we present?</b></td><td>We need a clear yes. If not, say “an eye doctor we spoke to”.</td><td>What we may say in the demo</td></tr>
+</tbody></table>
+
+<h3>Take with you, and leave behind</h3>
+<table class="stack"><thead><tr><th>Bring</th><th>Do not do</th></tr></thead><tbody>
+<tr><td>Phone with the app open, even with a fake score. Tell the doctor it is fake.</td><td>Do not photograph or test patients at the hospital.</td></tr>
+<tr><td>20 numbered photos from data you are allowed to use, with the labels hidden.</td><td>Do not say “verified” or “approved by a doctor” in the demo.</td></tr>
+<tr><td>Printed referral slip and result wording, with a pen.</td><td>Do not call 20 photos clinical validation. It is a small agreement check.</td></tr>
+</tbody></table>
+
+<h3>Fill this in during the talk</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Doctor’s answer</th></tr></thead><tbody id="notes"></tbody></table>
+</section>
+
+<section class="band"><h2>Who hands what to whom</h2>
+<table class="stack"><thead><tr><th>From</th><th>To</th><th>What</th><th>By</th></tr></thead><tbody>
+<tr><td>Everyone</td><td>App</td><td>Agreed result format: photo score, left eye, right eye, refer or not</td><td>Dec 23, tonight</td></tr>
+<tr><td>Camera</td><td>Model</td><td>Sample eye crops at the exact size the app produces</td><td>Dec 24, midday</td></tr>
+<tr><td>Model</td><td>App</td><td>ONNX file, input size, image scaling and class order</td><td>Dec 25, midday</td></tr>
+<tr><td>Doctor</td><td>Vision test + App</td><td>Cut-off, urgent signs and corrected wording</td><td>Dec 25, evening</td></tr>
+</tbody></table></section></main>
+
+<script>{
+const R=['Model','Camera + vision test','App','Doctor + testing'];
+// each area has two roles
+const HALF=['Data and checking','Training and export','Camera and photo checks','Vision test','Screens and joining','Nepali and offline','Doctor','Photo checks and user tests'];
+// id, role, day, must, task, how, finished when
+const T=[
+['m1',0,23,0,'Get CatScreen ready','Download it, read the permission terms, and save the permission email in the team folder. Count images per class.','Data loads in code and class counts are written down'],
+['m2',0,24,0,'Split data by patient','Put each person in only one of train, validation or test. Splitting by image makes accuracy look better than it is.','No patient ID appears in two sets'],
+['m3',1,24,0,'Train a first model','Start from a small pretrained network such as MobileNetV3. Add blur, brightness and colour changes. Give more weight to rare classes.','Sensitivity and specificity are written down from the test set'],
+['m4',1,25,0,'Add “unsure”','When confidence is low, return “unsure” and never “clear”. Choose the limit on the validation set.','Low-confidence photos show “unsure”'],
+['m5',0,25,0,'Test on our own phone photos','CatScreen is slit-lamp, so test phone photos separately. Use photos the camera owner took with consent.','A separate phone-photo result is written down, good or bad'],
+['m6',1,25,0,'Export to ONNX and run it in the browser','Export from PyTorch and load with ONNX Runtime Web. Compare the output for the same 10 images.','Python and phone give matching scores'],
+['c1',2,23,0,'Find and crop the eye','Use MediaPipe face landmarks. Draw a box and crop each eye. Use the back camera.','Box follows an eye on a real phone'],
+['c2',3,23,1,'Build the turning E','Draw E in four random directions. Swipe or tap to answer. Test one eye, then the other.','20 answers are recorded correctly'],
+['c3',3,24,1,'Set the right letter size','At 40 cm, a 6/60 E is about 5.8 mm tall and a 6/18 E is about 1.7 mm. Match a bank card’s 85.6 mm width on screen to calibrate.','E measures correctly with a ruler on two phones'],
+['c4',3,24,1,'Check the distance','Estimate distance from the face, or use a 40 cm string as backup. Pause the test when the person moves.','Within 5 cm of a tape measure'],
+['c5',2,24,0,'Reject bad photos','Check that the eye is centred, sharp and lit. Tell the person what to fix, one thing at a time.','Blurry, dark and off-centre shots are refused'],
+['c6',3,25,1,'Set pass or refer','Use the doctor’s cut-off. Until then, mark 6/60 as temporary in the code.','Each eye gives a clear pass or refer'],
+['a1',4,23,1,'Create the app shell','One GitHub repo and a link that opens on phones. Screens: start, questions, photo, test, result, slip. Use a fake score for now.','All four people can open it on their phones'],
+['a2',5,24,1,'Write it in Nepali','Short sentences and large buttons, with audio for each step. Ask an older relative to read it aloud.','Someone new finishes without help'],
+['a3',5,24,1,'Add safety questions','Ask about pain, redness, injury and sudden vision loss first. A yes skips the test and says to see a doctor now.','Any yes opens the “go now” screen'],
+['a4',4,25,1,'Make the referral slip','Show the date, result for each eye, where to go and “This is not a diagnosis”. Call to confirm each hospital’s details.','Slip saves as an image and every listed place is confirmed'],
+['a5',5,25,1,'Make it work offline','Cache the app, model and audio. Keep photos on the phone.','Full run works in flight mode'],
+['a6',4,25,0,'Plug in the real model','Replace the fake score. If either the photo or the vision test flags a problem, refer.','No fake score is left in the code'],
+['d1',6,23,1,'Message three doctors','Use the message below. Send to three people at once, then call in the morning.','Three messages sent'],
+['d2',6,24,1,'Prepare the doctor visit','Print the questions, slip and result wording. Number 20 photos and keep the true labels separately.','Everything is in one folder'],
+['d3',6,25,1,'Meet the doctor','Two people go: one talks, one writes. Read the main answers back before you leave.','Answer sheet below is filled in'],
+['d4',6,25,1,'Pass on the doctor’s changes','Tell the team the cut-off, urgent signs and wording the same evening.','Changes are in the app'],
+['d5',7,26,1,'Test with 10 adults','Friends and family, with consent. Compare the vision result with a wall chart. Note where people get stuck.','10 rows in a results sheet, with no names'],
+['j1',8,26,1,'Stop adding features','From the morning, only fix and join. Decide whether the AI score is ready or shown as an experiment.','Decision is written in the group chat'],
+['j2',8,26,1,'Run the full flow 10 times','Use two phones, bright and dim rooms, and flight mode. Fix whatever blocks a run first.','10 runs with no crash'],
+['j3',8,26,1,'Record a backup video','Film one clean run on a real phone.','Video is saved on two devices'],
+['j4',8,27,1,'Demo','Charge two phones, open the app early and keep the video and permission email ready.','Demo given']];
+// small jobs: [stage, [[id, who, day, job, start when], ...]]
+const NOW='Start now',J=[
+['Find the data',[
+['s1',0,23,'Download CatScreen and check that the files open',NOW],
+['s2',7,23,'Find small extra sets of normal eye photos, such as Mendeley eye diseases and Roboflow Cataract v01',NOW],
+['s3',7,23,'Write each dataset’s link, licence and image count in one sheet',NOW],
+['s4',3,23,'Take 100 or more normal eye photos on your own phones, with consent and no names',NOW]]],
+['Clean the data',[
+['s5',0,23,'Delete broken files and exact duplicates','Data is downloaded'],
+['s6',7,24,'Look through the photos and remove blurry, wrong or non-eye images','Data is downloaded'],
+['s7',0,23,'Give every dataset the same label names: clear, cataract','Data is downloaded'],
+['s8',6,24,'Check 50 random labels by eye and list any doubtful ones for the doctor','Labels are renamed'],
+['s9',2,24,'Crop to the eye and resize every image to one size','Bad images are removed'],
+['s10',0,24,'Split into train, validation and test by patient, then lock the test set','Images are cropped']]],
+['Train the model',[
+['s11',1,23,'Set up a GPU notebook, such as Colab or Kaggle, and save work to the team folder',NOW],
+['s12',1,24,'Run the training code on 50 images to catch errors','A few images are clean'],
+['s13',1,24,'Train on the full training set and save the best version','Data is split'],
+['s14',1,25,'Look at the wrong answers, fix one problem and train again','First training is done'],
+['s15',1,25,'Choose the “unsure” limit on the validation set','Best version is chosen'],
+['s16',0,25,'Run the locked test set once and write down the result','“Unsure” limit is set'],
+['s17',0,25,'Test on your phone photos and write that result separately','Model is final'],
+['s18',1,25,'Export to ONNX and give the file to the app owner','Model is final']]],
+['Build the camera and vision test',[
+['s19',2,23,'Open the back camera in a phone browser',NOW],
+['s20',2,23,'Draw a box around the eye and save the crop','Camera opens'],
+['s21',2,24,'Add the blur, light and centre checks','Eye box works'],
+['s22',3,23,'Draw the E, turn it at random and read the answer',NOW],
+['s23',3,24,'Set the E size with a ruler and check the 40 cm distance','E works'],
+['s24',3,25,'Turn the answers into pass or refer for each eye','E size is right']]],
+['Build the app',[
+['s25',5,23,'Create the GitHub repo and add all four people',NOW],
+['s26',4,23,'Draw the six screens on paper and agree on them',NOW],
+['s27',4,23,'Build the screens with a fake score','Screens are agreed'],
+['s28',5,24,'Write the Nepali text and have a second person check it','Screens are agreed'],
+['s29',5,24,'Record the Nepali audio in a quiet room','Text is checked'],
+['s30',4,25,'Make the referral slip','Screens are built'],
+['s31',7,25,'Call each hospital on the slip to confirm its details','Hospital list is chosen'],
+['s32',4,25,'Join the camera, vision test and model','Each part works alone'],
+['s33',5,25,'Turn on flight mode and fix whatever breaks','Parts are joined']]],
+['Check it and present it',[
+['s34',6,23,'Message three doctors and fix a time',NOW],
+['s35',6,24,'Print the questions and choose 20 photos for the doctor','A time is fixed'],
+['s41',6,25,'Meet the doctor with one teammate and fill in the answer sheet','A time is fixed'],
+['s36',5,25,'Put the doctor’s changes into the app','Doctor meeting is done'],
+['s37',7,26,'Test with 10 adults and list every problem','Parts are joined'],
+['s38',4,26,'Fix the three worst problems','User test is done']]]];
+const N=['Name and role of the doctor','Vision cut-off for referral','Signs that need same-day care','Glasses on or off, and test distance','Photos where we agreed, out of 20','Wording to change','May we use their name? Yes or no'];
+const $=s=>document.querySelector(s),K='netra-plan-v1';let S={d:{},w:{},a:{}},day=0;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
+// agreed owners, in HALF order; a name typed in this browser wins
+S.w={...['Aryan','Aashish','Aryan','Khaniya','Shresh','Aashish','Khaniya','Shresh'],...S.w};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const own=h=>(S.w[h]||'').trim(),who=h=>h>7?'Everyone':own(h)||HALF[h];
+$('#days').innerHTML=[0,23,24,25,26,27].map(d=>`<button id="f${d}" data-d="${d}" aria-pressed="${!d}">${d?'Dec '+d:'All days'}</button>`).join('');
+const G=[...R,'Everyone together'];
+$('#work tbody').innerHTML=G.map((g,r)=>`<tr class="g" data-r="${r}"><td colspan="5" data-l="">${g}</td></tr>`+T.filter(t=>t[1]>>1===r).map(t=>`<tr data-id="${t[0]}" data-r="${t[1]}" data-d="${t[2]}" class="${t[3]?'must':''}"><td><input type="checkbox" id="${t[0]}" aria-label="Done: ${t[4]}"></td><td class="c1"><b>${t[4]}</b><span class="how">${t[5]}</span></td><td class="o"></td><td>${t[6]}</td><td class="day">Dec ${t[2]}</td></tr>`).join('')).join('');
+const A=J.flatMap(g=>g[1]),mine=h=>A.filter(j=>j[1]===h).sort((a,b)=>a[2]-b[2]);let per='all';
+const names=()=>[...new Set(HALF.map((_,h)=>own(h)).filter(Boolean))];
+const pick=()=>{const L=[['all','All roles'],...R.map((g,a)=>['a'+a,g]),...names().map(n=>['n:'+n,n])];if(!L.some(l=>l[0]===per))per='all';$('#ppl').replaceChildren(...L.map(([v,t],i)=>{const b=document.createElement('button');b.id='p'+i;b.dataset.p=v;b.textContent=t;b.setAttribute('aria-pressed',v===per);return b}))};
+$('#small').innerHTML=R.map((g,a)=>`<div class="pp"><div class="ph"><h2>${g}</h2></div>`+[2*a,2*a+1].map(h=>`<div class="hf" data-h="${h}"><h3 id="h${h}"></h3><table class="stack"><thead><tr><th>Done</th><th>Job</th><th>Day</th><th>Start when</th></tr></thead><tbody>`+mine(h).map(j=>`<tr data-id="${j[0]}"><td><input type="checkbox" id="${j[0]}" aria-label="Done: ${j[3]}"></td><td class="j">${j[3]}</td><td class="dy">Dec ${j[2]}</td><td class="${j[4]===NOW?'now':''}">${j[4]}</td></tr>`).join('')+'</tbody></table></div>').join('')+'</div>').join('');
+$('#notes').innerHTML=N.map((n,i)=>`<tr><td><label for="a${i}"><b>${n}</b></label></td><td><textarea id="a${i}" rows="2" style="width:100%;font:16px/1.4 'Public Sans',Arial,sans-serif;padding:10px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea></td></tr>`).join('');
+const ok=h=>per==='all'||(h===8?per[0]==='n':per[0]==='a'?h>>1===+per[1]:own(h)===per.slice(2));
+const draw=()=>{let c=0;document.querySelectorAll('#small tr[data-id]').forEach(r=>{const on=!!S.d[r.dataset.id];r.classList.toggle('done',on);r.querySelector('input').checked=on});
+HALF.forEach((g,h)=>{const l=mine(h),e=$('#h'+h),x=document.createElement('span');x.textContent=`${own(h)?': '+own(h):''}, ${l.filter(j=>S.d[j[0]]).length} of ${l.length} done`;e.replaceChildren(g,x)});
+pick();
+document.querySelectorAll('.hf').forEach(x=>x.style.display=ok(+x.dataset.h)?'':'none');
+document.querySelectorAll('.pp').forEach((x,a)=>x.style.display=ok(2*a)||ok(2*a+1)?'':'none');document.querySelectorAll('#work tr[data-id]').forEach(r=>{const on=!!S.d[r.dataset.id];c+=on;r.classList.toggle('done',on);r.querySelector('input').checked=on;r.querySelector('.o').textContent=who(+r.dataset.r);r.hidden=!!day&&+r.dataset.d!==day||!ok(+r.dataset.r);r.style.display=r.hidden?'none':''});
+document.querySelectorAll('#work tr.g').forEach(g=>{g.style.display=T.some(t=>t[1]>>1===+g.dataset.r&&ok(t[1])&&(!day||t[2]===day))?'':'none'});
+$('#fill').style.width=c/T.length*100+'%';$('#count').textContent=`${c} of ${T.length} main tasks done`};
+HALF.forEach((_,i)=>{const e=$('#o'+i);e.value=S.w[i]||'';e.oninput=()=>{S.w[i]=e.value;save();draw()}});
+N.forEach((_,i)=>{const e=$('#a'+i);e.value=S.a[i]||'';e.oninput=()=>{S.a[i]=e.value;save()}});
+$('#small').onchange=$('#work').onchange=e=>{S.d[e.target.id]=e.target.checked;save();draw()};
+$('#days').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=+b.dataset.d;document.querySelectorAll('#days button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+const copy=async(t,o)=>{try{await navigator.clipboard.writeText(t);o.textContent='Copied'}catch{o.textContent='Could not copy. Select the text instead.'}setTimeout(()=>o.textContent='',4000)};
+$('#copy').onclick=()=>copy(G.map((g,a)=>{const l=T.filter(t=>t[1]>>1===a&&ok(t[1])&&(!day||t[2]===day));return l.length?`*${g}*\n`+l.map(t=>`${S.d[t[0]]?'[x]':'[ ]'} Dec ${t[2]}: ${t[4]} (${who(t[1])})`).join('\n'):''}).filter(Boolean).join('\n\n'),$('#cmsg'));
+$('#ppl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.id;per=b.dataset.p;draw();$('#'+i)?.focus()};
+$('#cpp').onclick=()=>copy(HALF.map((g,h)=>ok(h)?`*${R[h>>1]}: ${g}*${own(h)?' ('+own(h)+')':''}\n`+mine(h).map(j=>`${S.d[j[0]]?'[x]':'[ ]'} Dec ${j[2]}: ${j[3]}`).join('\n'):'').filter(Boolean).join('\n\n'),$('#pmsg'));
+$('#copym').onclick=()=>copy($('#msg').textContent,$('#mmsg'));
+draw();
+}</script></body></html>

@@ -22,3 +22,12 @@ venv/
 # System files
 .DS_Store
 Thumbs.db
+
+# Self-made certificate from serve.py
+.cert/
+
+# Training runs, too big and easy to make again
+ml/train/runs/
+
+# Personal scratch folder
+/temp/

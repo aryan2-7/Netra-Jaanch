@@ -1,0 +1,19 @@
+/* Made by question-sprites.py: the two moving question pictures. Without motion: bolts on the eye, curtain down. */
+.qp { position: relative; width: 270px; max-width: 100%; aspect-ratio: 288 / 240; flex: none; }
+@media (max-height: 700px) { .qp { width: 230px; } }
+.qp img { position: absolute; max-width: none; height: auto; user-select: none; }
+.qp-window, .qp-slide { position: absolute; inset: 0; }
+.qp-window { clip-path: polygon(-20% 27.37%, 120% 18.57%, 120% 140%, -20% 140%); }
+.qp-slide { transform-origin: 51.06% 22.90%; }
+.qp-flinch, .qp-bolt1, .qp-bolt2, .qp-bolt3 { animation: 2.6s linear infinite both; will-change: transform; }
+.qp-flinch { transform-origin: 50% 78%; animation-name: qp-flinch; }
+.qp-bolt1 { animation-name: qp-bolt1; }
+.qp-bolt2 { animation-name: qp-bolt2; animation-delay: .13s; }
+.qp-bolt3 { animation-name: qp-bolt3; animation-delay: .26s; }
+.qp-slide { animation: qp-curtain 4.6s linear infinite both; will-change: transform; }
+@keyframes qp-bolt1 { 0%, 8% { transform: none; animation-timing-function: cubic-bezier(.35, 0, .3, 1) } 44% { transform: translate(-4.69%, -9.79%) scale(.94); animation-timing-function: cubic-bezier(.7, 0, 1, .6) } 51% { transform: translate(1.56%, 3.26%) scale(1.05); animation-timing-function: cubic-bezier(.2, .6, .3, 1) } 64%, 100% { transform: none } }
+@keyframes qp-bolt2 { 0%, 8% { transform: none; animation-timing-function: cubic-bezier(.35, 0, .3, 1) } 44% { transform: translate(0.00%, -11.25%) scale(.94); animation-timing-function: cubic-bezier(.7, 0, 1, .6) } 51% { transform: translate(0.00%, 3.75%) scale(1.05); animation-timing-function: cubic-bezier(.2, .6, .3, 1) } 64%, 100% { transform: none } }
+@keyframes qp-bolt3 { 0%, 8% { transform: none; animation-timing-function: cubic-bezier(.35, 0, .3, 1) } 44% { transform: translate(4.69%, -9.79%) scale(.94); animation-timing-function: cubic-bezier(.7, 0, 1, .6) } 51% { transform: translate(-1.56%, 3.26%) scale(1.05); animation-timing-function: cubic-bezier(.2, .6, .3, 1) } 64%, 100% { transform: none } }
+@keyframes qp-flinch { 0%, 49% { transform: none; animation-timing-function: ease-out } 53% { transform: scale(1.02, .95) rotate(-.8deg) } 58% { transform: scale(1.035, .9) rotate(.6deg) } 63% { transform: scale(1.045, .86) rotate(-.4deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1) } 72% { transform: scale(1.04, .88); animation-timing-function: cubic-bezier(.4, 0, .3, 1) } 92%, 100% { transform: none } }
+@keyframes qp-curtain { 0%, 20% { transform: translate(-2.00%, -26.32%); animation-timing-function: cubic-bezier(.6, 0, .95, .65) } 27.5% { transform: translate(0.22%, 2.88%) skewX(1.2deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1) } 32% { transform: translate(-0.13%, -1.64%) skewX(-.9deg); animation-timing-function: ease-in-out } 37% { transform: translate(0.05%, 0.62%) skewX(.5deg); animation-timing-function: ease-in-out } 42%, 76% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .3, 1) } 98%, 100% { transform: translate(-2.00%, -26.32%) } }
+@media (prefers-reduced-motion: reduce) { .qp-flinch, .qp-bolt1, .qp-bolt2, .qp-bolt3, .qp-slide { animation: none; } }

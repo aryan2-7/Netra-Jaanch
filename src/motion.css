@@ -1,0 +1,41 @@
+/* Netra Jaanch: movement.
+   Copy to src/motion.css and add  @import "./motion.css";  near the top of src/index.css.
+   Everything is short, plays once, and turns off when the phone asks for less movement. */
+:root { --nj-ease: cubic-bezier(.2, .7, .2, 1); }
+
+/* 1. A new screen slides in. Use nj-back when the person goes back. */
+.nj-next { animation: nj-next .24s var(--nj-ease); }
+.nj-back { animation: nj-back .24s var(--nj-ease); }
+@keyframes nj-next { from { opacity: 0; transform: translateX(28px); } }
+@keyframes nj-back { from { opacity: 0; transform: translateX(-28px); } }
+
+/* 2. The chosen answer fills with blue. Open the next question 300 ms after the tap. */
+.nj-picked { background-color: #003893; color: #fff; animation: nj-picked .15s linear; }
+@keyframes nj-picked { from { background-color: #E6ECF7; color: #003893; } }
+
+/* 3. The step line at the top of the pages is in step-line.css. */
+
+/* 4. The name logo wakes up. Works with files/full-name-moving.svg pasted into the page. */
+.nj-logo .nj-letters { animation: nj-write .7s var(--nj-ease) both; }
+.nj-logo .nj-lid { animation: nj-fade .2s linear .55s both; }
+.nj-logo .nj-dot { animation: nj-drop .35s var(--nj-ease) .65s both; }
+.nj-logo .nj-pupil { animation: nj-look .35s var(--nj-ease) .8s both; }
+@keyframes nj-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes nj-fade { from { opacity: 0; } }
+@keyframes nj-drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes nj-look { from { transform: translate(8px, 5px); } }
+
+/* 5. Changing from the right eye to the left: one eye closes, then the other opens. */
+.nj-eye-close, .nj-eye-open { transform-box: fill-box; transform-origin: center; }
+.nj-eye-close { animation: nj-close .2s ease-in both; }
+.nj-eye-open { animation: nj-open .25s var(--nj-ease) .2s both; }
+@keyframes nj-close { from { transform: none; opacity: 1; } to { transform: scaleY(.08); opacity: 0; } }
+@keyframes nj-open { from { transform: scaleY(.08); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 6. Waiting. The only one that repeats. Works with files/waiting-eye.svg pasted into the page. */
+.nj-wait .nj-look { animation: nj-wait 2.4s ease-in-out infinite; }
+@keyframes nj-wait { 0%, 30%, 100% { transform: none; } 50%, 80% { transform: translateX(15px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="nj-"] { animation: none !important; transition: none !important; }
+}

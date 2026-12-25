@@ -1,0 +1,2 @@
+# Git must never change line endings inside model files
+*.onnx binary
