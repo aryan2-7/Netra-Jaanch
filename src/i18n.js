@@ -47,11 +47,14 @@ export const DICTIONARY = {
 
     // Screen 1: Start
     startTitle: '३ मिनेटमा आँखा जाँच',
+    offline_saving: 'सेभ हुँदै छ, बन्द नगर्नुहोस्…',
+    offline_ready: 'इन्टरनेट बिना पनि चल्छ',
+    offline_failed: 'सेभ भएन, पेज फेरि खोल्नुहोस्',
     startBody: 'सुरक्षा प्रश्न, फोटो र दृष्टि जाँच। करिब ३ मिनेट।',
     startStep1: 'सुरक्षा प्रश्न',
     startStep2: 'आँखाको फोटो',
     startStep3: 'दृष्टि जाँच',
-    consentShort: 'पहिले अनुमति लिनुहोस्। फोटो यही फोनमा मात्र बस्छ।',
+    consentShort: 'पहिला अनुमति दिनुहोस्। फोटो यही फोनमा मात्र बस्छ।',
     consentExtra: 'बिरामीको नाम, फोन वा ठेगाना नराख्नुहोस्।',
     startButton: 'जाँच सुरु गर्नुहोस्',
 
@@ -155,6 +158,7 @@ export const DICTIONARY = {
     slipPrint: 'प्रिन्ट गर्नुहोस्',
     slipSave: 'सेभ गर्नुहोस्',
     slipSaved: 'पर्ची फोटोको रूपमा सेभ भयो।',
+    slipShared: 'पर्ची सेभ वा सेयर भयो।',
     slipSaveError: 'सेभ गर्न सकिएन। प्रिन्ट वा स्क्रिनसट लिनुहोस्।',
     slipSkippedUrgent: 'छोडिएको (अति जरुरी)',
     slipSkipped: 'छोडिएको',
@@ -195,11 +199,14 @@ export const DICTIONARY = {
     eyeSideReminder: 'Right and left mean the person’s own eyes, not the screen.',
 
     startTitle: 'Eye check in 3 minutes',
+    offline_saving: 'Saving, please keep this open…',
+    offline_ready: 'Works without internet',
+    offline_failed: 'Not saved, open the page again',
     startBody: 'Safety questions, eye photo, and vision check. About 3 minutes.',
     startStep1: 'Safety questions',
     startStep2: 'Eye photo',
     startStep3: 'Vision check',
-    consentShort: 'Ask permission first. Photos stay only on this phone.',
+    consentShort: 'Give permission first. Photos stay only on this phone.',
     consentExtra: 'Do not enter the person’s name, phone, or address.',
     startButton: 'Start Screening',
 
@@ -297,6 +304,7 @@ export const DICTIONARY = {
     slipPrint: 'Print',
     slipSave: 'Save',
     slipSaved: 'Slip saved as PNG image.',
+    slipShared: 'Slip saved or shared.',
     slipSaveError: 'Could not save image. Please print or screenshot.',
     slipSkippedUrgent: 'Skipped (urgent)',
     slipSkipped: 'Skipped',

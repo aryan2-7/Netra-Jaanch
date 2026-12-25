@@ -1,6 +1,9 @@
 import { AudioButton } from '../AudioButton.jsx';
 import { StartPath } from '../StartPath.jsx';
 import { t } from '../../i18n.js';
+import { useOfflineCopy } from '../../utils/offlineCopy.js';
+
+const OFFLINE_DOT = { saving: 'bg-gold animate-pulse', ready: 'bg-brand', failed: 'bg-crimson' };
 
 /**
  * Screen 1 — Start. One page without a picture box: the 3D trail is the layout.
@@ -8,6 +11,7 @@ import { t } from '../../i18n.js';
  */
 export function StartScreen({ state, onStart, onToggleLang, onToggleMock }) {
   const { lang, useMockData } = state;
+  const offline = useOfflineCopy();
 
   return (
     <section className="relative flex flex-col h-dvh min-h-[600px] bg-paper overflow-hidden">
@@ -18,6 +22,12 @@ export function StartScreen({ state, onStart, onToggleLang, onToggleMock }) {
         </button>
         <AudioButton audioKey="start_intro" lang={lang} round />
       </header>
+      {offline && (
+        <p role="status" className="absolute z-10 left-5 top-[64px] min-h-9 flex items-center gap-2 text-[14px] font-medium text-ink-soft">
+          <i className={`w-2.5 h-2.5 rounded-full shrink-0 ${OFFLINE_DOT[offline]}`} />
+          {t(lang, `offline_${offline}`)}
+        </p>
+      )}
       {/* Mode switch for development / demo testing */}
       <button
         type="button"

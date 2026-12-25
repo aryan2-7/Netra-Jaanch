@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TopBar } from '../TopBar.jsx';
 import { HOSPITALS } from '../../data/hospitals.js';
 import { EYE_ORDER } from '../../state.js';
@@ -7,7 +7,7 @@ import {
   evaluateScreening,
   computeIsFake,
 } from '../../result.js';
-import { downloadReferralSlip } from '../../utils/slipCanvas.js';
+import { makeSlipFile, saveSlip } from '../../utils/slipCanvas.js';
 import { t, formatDate } from '../../i18n.js';
 
 /**
@@ -17,6 +17,21 @@ import { t, formatDate } from '../../i18n.js';
 export function SlipScreen({ state, onBack }) {
   const { lang, date, urgentFlags } = state;
   const [saveMessage, setSaveMessage] = useState(null);
+  const slipFile = useRef(null);
+
+  // Made before the tap: iPhones only open the share menu right when someone taps.
+  useEffect(() => {
+    let left = false;
+    slipFile.current = null;
+    makeSlipFile(state, HOSPITALS)
+      .then((file) => {
+        if (!left) slipFile.current = file;
+      })
+      .catch(console.error);
+    return () => {
+      left = true;
+    };
+  }, [state]);
 
   const evaluation = evaluateScreening(state);
   const isFake = computeIsFake(state);
@@ -40,9 +55,10 @@ export function SlipScreen({ state, onBack }) {
 
   async function handleSaveImage() {
     try {
-      await downloadReferralSlip(state, HOSPITALS);
-      setSaveMessage({ ok: true, text: t(lang, 'slipSaved') });
-    } catch {
+      const how = await saveSlip(slipFile.current ?? (await makeSlipFile(state, HOSPITALS)));
+      setSaveMessage(how === 'cancelled' ? null : { ok: true, text: t(lang, how === 'shared' ? 'slipShared' : 'slipSaved') });
+    } catch (err) {
+      console.error(err);
       setSaveMessage({ ok: false, text: t(lang, 'slipSaveError') });
     }
   }
