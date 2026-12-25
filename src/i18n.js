@@ -51,7 +51,7 @@ export const DICTIONARY = {
     startStep1: 'सुरक्षा प्रश्न',
     startStep2: 'आँखाको फोटो',
     startStep3: 'दृष्टि जाँच',
-    consentShort: 'पहिले अनुमति लिनुहोस्। फोटो यही फोनमा मात्र बस्छ।',
+    consentShort: 'पहिला अनुमति दिनुहोस्। फोटो यही फोनमा मात्र बस्छ।',
     consentExtra: 'बिरामीको नाम, फोन वा ठेगाना नराख्नुहोस्।',
     startButton: 'जाँच सुरु गर्नुहोस्',
 
@@ -199,7 +199,7 @@ export const DICTIONARY = {
     startStep1: 'Safety questions',
     startStep2: 'Eye photo',
     startStep3: 'Vision check',
-    consentShort: 'Ask permission first. Photos stay only on this phone.',
+    consentShort: 'Give permission first. Photos stay only on this phone.',
     consentExtra: 'Do not enter the person’s name, phone, or address.',
     startButton: 'Start Screening',
 
