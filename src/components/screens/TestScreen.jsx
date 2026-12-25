@@ -11,14 +11,18 @@ import { t, toLocalDigits } from '../../i18n.js';
 /**
  * Screens 6 (Before the vision test) & 7 (the quick vision test, src/vision/quick-e.jsx).
  * - Right eye FIRST, then Left eye (person's own eyes).
- * - Nepali letters that get smaller, or the E for people who do not know the letters.
+ * - The E that gets smaller, or Nepali letters for people who prefer them.
+ * - The first time on a phone, Start opens the bank card and arm-length step.
  * - Stopping leaves that eye "not tested". The result of an eye is only 'pass' or 'refer'.
  */
 export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
   const { lang, useMockData } = state;
   const [activeEye, setActiveEye] = useState('right');
   const [mode, setMode] = useState('intro'); // 'intro' | 'active' | 'match'
-  const [kind, setKind] = useState('letters'); // 'letters' | 'e'
+  // The E first: it needs no reading, and the letter sizes are not checked on people yet.
+  const [kind, setKind] = useState('e'); // 'letters' | 'e'
+  // Held too close or drawn too big, a weak eye can pass. So this step is not optional.
+  const [matched, setMatched] = useState(() => load().matched);
 
   const stepTitle = `${t(lang, 'stepPrefix')} ${toLocalDigits(3, lang)}/${toLocalDigits(4, lang)}: ${t(lang, 'stepVisionLabel')}`;
 
@@ -40,7 +44,13 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
   if (mode === 'match') {
     return (
       <section className="flex flex-col flex-1 min-h-dvh bg-paper text-ink">
-        <MatchPhone lang={lang} onDone={() => setMode('intro')} />
+        <MatchPhone
+          lang={lang}
+          onDone={() => {
+            setMatched(true);
+            setMode('intro');
+          }}
+        />
       </section>
     );
   }
@@ -96,7 +106,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
               {t(lang, kind === 'e' ? 'testUseLetters' : 'testUseE')}
             </button>
             <button type="button" onClick={() => setMode('match')} className="min-h-11 text-left underline underline-offset-4">
-              {t(lang, load().matched ? 'testMatched' : 'testMatch')}
+              {t(lang, matched ? 'testMatched' : 'testMatch')}
             </button>
           </div>
         )}
@@ -131,7 +141,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
       <div className="sticky bottom-0 bg-paper px-5 pt-2 pb-5 flex-none">
         <button
           type="button"
-          onClick={() => setMode('active')}
+          onClick={() => setMode(matched ? 'active' : 'match')}
           className="w-full min-h-[64px] px-4 rounded-[20px] bg-brand text-white text-[22px] font-bold active:bg-brand-dark"
         >
           {t(lang, 'testStart')}
