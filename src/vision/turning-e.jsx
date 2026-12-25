@@ -120,10 +120,10 @@ function ArrowButton({ direction, label, Icon, place, onAnswer }) {
     <button
       type="button"
       onClick={() => onAnswer(direction)}  // sends its own direction as the answer
-      className={`${place} min-h-18 rounded-2xl border-2 border-brand bg-white text-brand flex flex-col items-center justify-center font-bold active:bg-brand-light`}
+      className={`${place} min-h-14 rounded-2xl border-2 border-brand bg-white text-brand flex flex-col items-center justify-center font-bold active:bg-brand-light`}
     >
       {/* arrow picture */}
-      <Icon className="w-8 h-8" aria-hidden="true" />
+      <Icon className="w-7 h-7" aria-hidden="true" />
       {/* word under the arrow */}
       <span className="text-sm">{label}</span>
     </button>
@@ -159,7 +159,7 @@ function AnswerStep({ eye, text, pxPerMm, onDone }) {
   }
 
   return (
-    <section className="flex flex-col flex-1 justify-between gap-4 p-5">
+    <section className="flex flex-col flex-1 justify-between gap-3 px-5 py-3">
       <div className="flex items-center justify-between gap-2 text-sm font-bold text-slate-700">
         {/* which eye, and a reminder to keep 40 cm */}
         <span>
@@ -174,7 +174,7 @@ function AnswerStep({ eye, text, pxPerMm, onDone }) {
         </button>
       </div>
 
-      <div className="flex-1 min-h-32 rounded-2xl bg-white flex items-center justify-center">
+      <div className="flex-1 min-h-24 rounded-2xl bg-white flex items-center justify-center">
         {/* the E, hidden during the gap. mm x pixels per mm = pixels */}
         {!blank && level && (
           <LetterE heightPx={level.heightMm * pxPerMm} direction={direction} />
