@@ -1,7 +1,13 @@
-import { FaceLandmarker, FilesetResolver } from './mediapipe/vision_bundle.mjs'
+import { FaceLandmarker } from './mediapipe/vision_bundle.mjs'
+import { shrink } from './shrink.js'
 
-// relative to this file, so it works from whichever page uses it
-const MEDIAPIPE = new URL('mediapipe', import.meta.url).href
+// relative to this file, so it works from whichever page uses it. written out in full,
+// because the app build only copies files it can see named like this
+const MEDIAPIPE = {
+  wasmLoaderPath: new URL('./mediapipe/vision_wasm_internal.js', import.meta.url).href,
+  wasmBinaryPath: new URL('./mediapipe/vision_wasm_internal.wasm', import.meta.url).href,
+}
+const FACE_MODEL = new URL('./mediapipe/face_landmarker.task', import.meta.url).href
 
 // mediapipe point numbers. right/left is the person's own right/left
 const EYES = {
@@ -30,17 +36,16 @@ export function loadFinder() {
 }
 
 async function makeFinder() {
-  const files = await FilesetResolver.forVisionTasks(MEDIAPIPE)
   const options = (delegate) => ({
-    baseOptions: { modelAssetPath: MEDIAPIPE + '/face_landmarker.task', delegate },
+    baseOptions: { modelAssetPath: FACE_MODEL, delegate },
     runningMode: 'VIDEO',
     numFaces: 1,
   })
   try {
-    finder = await FaceLandmarker.createFromOptions(files, options('GPU'))
+    finder = await FaceLandmarker.createFromOptions(MEDIAPIPE, options('GPU'))
   } catch (e) {
     console.warn('no gpu, using cpu', e)
-    finder = await FaceLandmarker.createFromOptions(files, options('CPU'))
+    finder = await FaceLandmarker.createFromOptions(MEDIAPIPE, options('CPU'))
   }
 }
 
@@ -113,13 +118,13 @@ export function findEye(video, side) {
   }
 }
 
-// the model was trained on 224x224, so this is exactly what it will see
+// the model was trained on 224x224, so this is exactly what it will see.
+// photo is a square canvas. dont use drawImage to shrink it, see shrink.js
 export function forModel(photo) {
   const c = document.createElement('canvas')
   c.width = c.height = 224
-  const ctx = c.getContext('2d')
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(photo, 0, 0, 224, 224)
+  const full = photo.getContext('2d').getImageData(0, 0, photo.width, photo.height)
+  c.getContext('2d').putImageData(shrink(full, 224), 0, 0)
   return c
 }
 
