@@ -384,7 +384,7 @@ export function PhotoScreen({
       </div>
 
       {/* Single primary action at the bottom */}
-      <div className="px-5 pt-2 pb-5 flex-none">
+      <div className="sticky bottom-0 bg-paper px-5 pt-2 pb-5 flex-none">
         <button
           type="button"
           disabled={modelBlocking || loading}
