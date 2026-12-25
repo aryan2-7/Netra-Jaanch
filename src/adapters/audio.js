@@ -5,7 +5,7 @@
  * button instead of showing a missing-file message.
  */
 
-const availabilityCache = new Map();
+const clips = new Map(); // file name -> the clip in memory, or null if there is no such clip
 let activeAudio = null;
 
 function getAudioSrc(key, lang = 'ne') {
@@ -14,21 +14,18 @@ function getAudioSrc(key, lang = 'ne') {
 
 export async function checkAudioAvailable(key, lang = 'ne') {
   const src = getAudioSrc(key, lang);
-  if (availabilityCache.has(src)) {
-    return availabilityCache.get(src);
+  if (!clips.has(src)) {
+    try {
+      // The whole clip, not only HEAD: without internet the saved app can only answer full requests.
+      const res = await fetch(src);
+      // Avoid treating a fallback index.html as an audio clip.
+      const isClip = res.ok && (res.headers.get('content-type') || '').startsWith('audio/');
+      clips.set(src, isClip ? URL.createObjectURL(await res.blob()) : null);
+    } catch {
+      return false; // no internet and not saved yet, so look again next time
+    }
   }
-
-  try {
-    const res = await fetch(src, { method: 'HEAD' });
-    const contentType = res.headers.get('content-type') || '';
-    // Avoid treating Vite's SPA fallback index.html as an audio clip.
-    const available = res.ok && contentType.startsWith('audio/');
-    availabilityCache.set(src, available);
-    return available;
-  } catch {
-    availabilityCache.set(src, false);
-    return false;
-  }
+  return clips.get(src) !== null;
 }
 
 export function stopAudio() {
@@ -44,7 +41,7 @@ export async function playAudio(key, lang = 'ne') {
   const src = getAudioSrc(key, lang);
 
   try {
-    const audio = new Audio(src);
+    const audio = new Audio(clips.get(src) ?? src);
     activeAudio = audio;
     await audio.play();
     return { ok: true, key, src };
