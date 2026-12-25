@@ -21,9 +21,16 @@ class Handler(SimpleHTTPRequestHandler):
         '.wasm': 'application/wasm',
     }
 
+    def translate_path(self, path):
+        # the built app has /model/ at the top, so it has to work here too
+        if path.startswith('/model/'):
+            path = '/public' + path
+        return super().translate_path(path)
+
     def send_head(self):
-        # keep .git and .cert private
-        if '/.' in self.translate_path(self.path).replace(os.getcwd(), '', 1):
+        # only the app itself. eye photos, .git and .cert are in this folder too
+        allowed = tuple(os.path.join(os.getcwd(), d, '') for d in ('src', 'public'))
+        if not self.translate_path(self.path).startswith(allowed):
             self.send_error(404)
             return None
         return super().send_head()
