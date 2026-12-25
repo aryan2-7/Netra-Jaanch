@@ -35,7 +35,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
     onBack();
   }
 
-  const picture = <GuidePicture name="test" mirrored={activeEye === 'left'} letter={kind} />;
+  const picture = <GuidePicture name="test" cover={activeEye === 'right' ? 'left' : 'right'} letter={kind} />;
 
   // Screen 7 — the test itself: white page, black letter, nothing else moves
   if (mode === 'active') {
@@ -71,7 +71,7 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
       />
 
       <div className="flex-1 overflow-y-auto px-5 pt-2 pb-3 flex flex-col gap-3 [@media(max-height:700px)]:gap-2">
-        <EyePairIndicator activeEye={activeEye} lang={lang} />
+        <EyePairIndicator activeEye={activeEye} lang={lang} selfView />
 
         <h1 className="text-center text-[30px] leading-[1.25] font-bold text-ink text-balance">
           {t(lang, activeEye === 'right' ? 'testRightHeading' : 'testLeftHeading')}
