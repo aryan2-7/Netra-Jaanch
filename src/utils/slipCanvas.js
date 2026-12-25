@@ -1,5 +1,5 @@
 import { evaluateScreening, computeIsFake } from '../result.js';
-import { toLocalDigits } from '../i18n.js';
+import { formatDate } from '../i18n.js';
 
 /**
  * Generates a clean black-on-white PNG referral slip matching Blueprint Screen 10.
@@ -41,14 +41,7 @@ export async function renderReferralSlipCanvas(state, hospitals = []) {
     ctx.fillText(isNe ? 'नेत्र जाँच' : 'Netra Jaanch', 64, 120);
   }
 
-  const dateText = toLocalDigits(
-    new Date(state.date).toLocaleDateString('en-GB', {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-    }),
-    state.lang
-  );
+  const dateText = formatDate(state.date, state.lang);
   ctx.fillStyle = '#000000';
   ctx.font = `28px ${fontSans}`;
   ctx.textAlign = 'right';

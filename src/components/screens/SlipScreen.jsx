@@ -8,7 +8,7 @@ import {
   computeIsFake,
 } from '../../result.js';
 import { downloadReferralSlip } from '../../utils/slipCanvas.js';
-import { t, toLocalDigits } from '../../i18n.js';
+import { t, formatDate } from '../../i18n.js';
 
 /**
  * Screen 10 — Printable Referral Slip.
@@ -22,15 +22,7 @@ export function SlipScreen({ state, onBack }) {
   const isFake = computeIsFake(state);
   const activeUrgent = URGENT_FLAG_KEYS.filter((k) => urgentFlags[k]);
 
-  const dateObj = new Date(date);
-  const formattedDate = toLocalDigits(
-    dateObj.toLocaleDateString(lang === 'ne' ? 'en-GB' : 'en-GB', {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-    }),
-    lang
-  );
+  const formattedDate = formatDate(date, lang);
 
   function formatEyePhotoText(eye) {
     if (evaluation.urgent && !eye.photo) return t(lang, 'slipSkippedUrgent');

@@ -9,10 +9,12 @@
  *   - Right eye first, then Left eye.
  */
 
+import { toNepaliDate } from './utils/nepaliDate.js';
+
 export const DICTIONARY = {
   ne: {
     appName: 'नेत्र जाँच',
-    appSubtitle: 'मोतिबिन्दु प्रारम्भिक जाँच',
+    appSubtitle: 'मोतिबिन्दुको प्रारम्भिक जाँच',
     disclaimer: 'यो रोगको पुष्टि भने होइन।',
     disclaimerDetail:
       'यो एपले मोतिबिन्दुको सम्भावित संकेत जाँच्न र आँखा अस्पतालमा रिफर गर्न मात्र मद्दत गर्छ। निदान आँखा चिकित्सकले मात्र गर्न सक्नुहुन्छ।',
@@ -26,13 +28,13 @@ export const DICTIONARY = {
     mockOn: 'डेमो',
     mockOff: 'लाइभ',
     fakeDataBadge: 'डेमो मान',
-    fakeDataNote: 'केही नतिजा नक्कल गरिएका छन्। वास्तविक बिरामीका लागि प्रयोग नगर्नुहोस्।',
+    fakeDataNote: 'केही नतिजा नक्कली छन्। वास्तविक बिरामीका लागि प्रयोग नगर्नुहोस्।',
     langSwitch: 'English',
     listenAudio: 'सुन्नुहोस्',
-    audioPlaying: 'बज्दैछ...',
+    audioPlaying: 'बज्दै छ…',
     pleaseWait: 'कृपया पर्खनुहोस्',
 
-    modelLoading: 'मोडेल लोड हुँदैछ (पहिलो पटक करिब ३२ MB)…',
+    modelLoading: 'मोडेल लोड हुँदै छ (पहिलो पटक करिब ३२ MB)…',
     modelErrorPrefix: 'मोडेल तयार छैन',
 
     personRightEye: 'बिरामीको दायाँ आँखा',
@@ -93,13 +95,13 @@ export const DICTIONARY = {
     photoUploadLabel: 'फोटो छान्नुहोस् / खिच्नुहोस्',
     photoMockHeading: 'डेमो मान छान्नुहोस्:',
     photoSimulateClear: 'स्पष्ट',
-    photoSimulateCataract: 'मोतिबिन्दु शंका',
+    photoSimulateCataract: 'मोतिबिन्दुको शंका',
     photoSimulateUnsure: 'अनिश्चित',
-    photoSimulateError: 'त्रुटि नक्कल',
+    photoSimulateError: 'नक्कली त्रुटि',
     photoRetakeTitle: 'फोटो अस्पष्ट भयो',
-    photoRetakeBody: 'कृपया अर्को १ फोटो खिच्नुहोस्। दोस्रो पटक पनि अस्पष्ट भएमा रिफर गरिनेछ।',
-    photoRetakeButton: 'अर्को १ फोटो खिच्नुहोस्',
-    photoUnsureTwiceNote: 'दुई पटक अस्पष्ट भएकोले डाक्टरसँग जाँचका लागि रिफर गरिनेछ।',
+    photoRetakeBody: 'कृपया अर्को एउटा फोटो खिच्नुहोस्। दोस्रो पटक पनि अस्पष्ट भएमा रिफर गरिनेछ।',
+    photoRetakeButton: 'अर्को फोटो खिच्नुहोस्',
+    photoUnsureTwiceNote: 'दुई पटक अस्पष्ट भएकाले डाक्टरसँग जाँचका लागि रिफर गरिनेछ।',
     photoErrorTitle: 'फोटो जाँच गर्न सकिएन',
     photoErrorBody: 'नतिजा खाली राखिएको छ। कृपया फेरि प्रयास गर्नुहोस्।',
     photoLabels: {
@@ -153,7 +155,7 @@ export const DICTIONARY = {
     slipHospitalPending: 'पुष्टि हुन बाँकी',
     slipPrint: 'प्रिन्ट गर्नुहोस्',
     slipSave: 'सेभ गर्नुहोस्',
-    slipSaved: 'पर्ची PNG फोटोमा सेभ भयो।',
+    slipSaved: 'पर्ची फोटोको रूपमा सेभ भयो।',
     slipSaveError: 'सेभ गर्न सकिएन। प्रिन्ट वा स्क्रिनसट लिनुहोस्।',
     slipSkippedUrgent: 'छोडिएको (अति जरुरी)',
     slipSkipped: 'छोडिएको',
@@ -309,6 +311,24 @@ export function toLocalDigits(value, lang = 'ne') {
   if (lang !== 'ne') return s;
   const map = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
   return s.replace(/[0-9]/g, (d) => map[Number(d)]);
+}
+
+const MONTHS = {
+  ne: ['वैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कात्तिक', 'मङ्सिर', 'पुस', 'माघ', 'फागुन', 'चैत'],
+  en: ['Baisakh', 'Jestha', 'Asar', 'Shrawan', 'Bhadau', 'Asoj', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chait'],
+};
+
+/** The date on the slip, always the Nepali calendar: "२०८३ पुस १०" or "10 Poush 2083 BS". */
+export function formatDate(value, lang = 'ne') {
+  const bs = toNepaliDate(value);
+  if (bs) {
+    const month = MONTHS[lang === 'ne' ? 'ne' : 'en'][bs.month - 1];
+    return lang === 'ne' ? toLocalDigits(`${bs.year} ${month} ${bs.day}`, lang) : `${bs.day} ${month} ${bs.year} BS`;
+  }
+  // Outside the table, for example when the clock of the phone is wrong: a normal date, marked as one.
+  const d = new Date(value);
+  const plain = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  return lang === 'ne' ? `इ.सं. ${toLocalDigits(plain, lang)}` : `${plain} AD`;
 }
 
 export function t(lang, key) {
