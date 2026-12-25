@@ -2,6 +2,7 @@
 @import "./motion.css";
 @import "./start.css";
 @import "./questions.css";
+@import "./step-line.css";
 
 @font-face {
   font-family: "Baloo 2";

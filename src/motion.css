@@ -13,9 +13,7 @@
 .nj-picked { background-color: #003893; color: #fff; animation: nj-picked .15s linear; }
 @keyframes nj-picked { from { background-color: #E6ECF7; color: #003893; } }
 
-/* 3. The vessel line. Put the full crimson vessel on top of the pale one and uncover it:
-      style={{ clipPath: `inset(0 ${100 - step * 25}% 0 0)` }} */
-.nj-line { transition: clip-path .4s var(--nj-ease); }
+/* 3. The step line at the top of the pages is in step-line.css. */
 
 /* 4. The name logo wakes up. Works with files/full-name-moving.svg pasted into the page. */
 .nj-logo .nj-letters { animation: nj-write .7s var(--nj-ease) both; }

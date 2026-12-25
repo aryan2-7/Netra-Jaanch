@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react';
 import { AudioButton } from './AudioButton.jsx';
-import { VesselStepLine } from './VesselStepLine.jsx';
+import { StepLine } from './StepLine.jsx';
 import { t } from '../i18n.js';
 
 /**
@@ -75,7 +75,7 @@ export function TopBar({
         </div>
       </header>
 
-      {showVessel && <VesselStepLine current={vesselStep} total={4} />}
+      {showVessel && <StepLine current={vesselStep} />}
     </div>
   );
 }

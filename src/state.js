@@ -116,7 +116,7 @@ export function getPreviousStep(state) {
 }
 
 /**
- * Returns 1..4 progress matching the blueprint's crimson vessel line:
+ * Returns 1..4 progress matching the step line at the top of the pages:
  *   1 = safety questions, 2 = photo, 3 = vision test, 4 = result
  */
 export function getStepProgress(step) {
