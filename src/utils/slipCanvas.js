@@ -1,178 +1,134 @@
-import { evaluateScreening, computeIsFake } from '../result.js';
-import { formatDate } from '../i18n.js';
+import { slipContent } from './slipContent.js';
+
+const WIDTH = 900;
+const LEFT = 64;
+const RIGHT = WIDTH - 64;
+const FONT = '"Baloo 2", system-ui, -apple-system, "Noto Sans Devanagari", "Nirmala UI", sans-serif';
 
 /**
- * Generates a clean black-on-white PNG referral slip matching Blueprint Screen 10.
+ * Generates a clean black-on-white PNG referral slip. The words come from slipContent().
  * - Zero external network calls.
  * - One-colour logo (`/full-name-black.svg` when available, text fallback otherwise).
  * - NO green, NO ticks, NO raw numeric scores.
- * - Always prints "यो रोगको पुष्टि भने होइन।" / "This is not a diagnosis."
  */
 export async function renderReferralSlipCanvas(state, hospitals = []) {
-  const width = 900;
-  const height = 1220;
+  const slip = slipContent(state, hospitals);
+  const logo = await loadLocalImage('/full-name-black.svg');
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
+  canvas.width = WIDTH;
+  canvas.height = 10;
+  // The first round only measures: how long the slip gets depends on the words.
+  canvas.height = drawSlip(canvas.getContext('2d'), slip, logo);
+  drawSlip(canvas.getContext('2d'), slip, logo);
+  return canvas;
+}
 
-  const evaluation = evaluateScreening(state);
-  const isFake = computeIsFake(state);
-  const isNe = state.lang === 'ne';
-  const fontSans =
-    '"Baloo 2", system-ui, -apple-system, "Noto Sans Devanagari", "Nirmala UI", sans-serif';
-
-  // Pure white paper background with crisp black border
+/** Draws from top to bottom and returns the height it needs. */
+function drawSlip(ctx, slip, logo) {
+  const { height } = ctx.canvas;
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, WIDTH, height);
+  ctx.fillStyle = '#000000';
   ctx.strokeStyle = '#000000';
   ctx.lineWidth = 4;
-  ctx.strokeRect(28, 28, width - 56, height - 56);
+  ctx.strokeRect(28, 28, WIDTH - 56, height - 56);
 
-  // Header row: one-colour black logo + date
-  const logoImg = await loadLocalImage('/full-name-black.svg');
-  if (logoImg) {
+  let y = 0;
+  const line = (x1, x2, thick) => {
+    ctx.lineWidth = thick;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+  };
+  const write = (font, text, step = 40, x = LEFT, width = RIGHT - LEFT) => {
+    ctx.font = `${font} ${FONT}`;
+    for (const words of wrapText(ctx, text, width)) {
+      ctx.fillText(words, x, y);
+      y += step;
+    }
+  };
+  const heading = (text) => {
+    y += 26;
+    write('bold 30px', text, 42);
+  };
+
+  // Logo, date and time
+  if (logo) {
     const logoW = 290;
-    const logoH = (logoImg.naturalHeight / logoImg.naturalWidth) * logoW || 88;
-    ctx.drawImage(logoImg, 64, 62, logoW, logoH);
+    ctx.drawImage(logo, LEFT, 62, logoW, (logo.naturalHeight / logo.naturalWidth) * logoW || 88);
   } else {
-    ctx.fillStyle = '#000000';
-    ctx.font = `bold 46px ${fontSans}`;
-    ctx.fillText(isNe ? 'नेत्र जाँच' : 'Netra Jaanch', 64, 120);
+    ctx.font = `bold 46px ${FONT}`;
+    ctx.fillText('नेत्र जाँच', LEFT, 120);
   }
-
-  const dateText = formatDate(state.date, state.lang);
-  ctx.fillStyle = '#000000';
-  ctx.font = `28px ${fontSans}`;
   ctx.textAlign = 'right';
-  ctx.fillText(`${isNe ? 'मिति' : 'Date'}: ${dateText}`, width - 64, 118);
+  ctx.font = `28px ${FONT}`;
+  ctx.fillText(slip.date, RIGHT, 100);
+  ctx.fillText(slip.time, RIGHT, 140);
   ctx.textAlign = 'left';
+  y = 174;
+  line(LEFT, RIGHT, 5);
 
-  // Heavy black divider under header
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(64, 174);
-  ctx.lineTo(width - 64, 174);
-  ctx.stroke();
-
-  // Status heading
-  const heading = evaluation.urgent
-    ? isNe
-      ? 'आजै आँखा अस्पताल जानुहोस्'
-      : 'Go to an eye hospital today'
-    : evaluation.refer
-      ? isNe
-        ? 'अस्पताल जाँचका लागि रिफर'
-        : 'Refer for an eye exam'
-      : isNe
-        ? 'आज रिफर आवश्यक देखिएन'
-        : 'No referral needed today';
-
-  ctx.fillStyle = '#000000';
-  ctx.font = `bold 44px ${fontSans}`;
-  ctx.fillText(heading, 64, 250);
-
-  if (isFake) {
-    ctx.strokeStyle = '#000000';
+  y = 244;
+  if (slip.fake) {
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(width - 230, 210, 166, 48);
-    ctx.font = `bold 22px ${fontSans}`;
+    ctx.strokeRect(RIGHT - 166, 204, 166, 48);
+    ctx.font = `bold 22px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(isNe ? 'डेमो मान' : 'DEMO VALUE', width - 147, 242);
+    ctx.fillText(slip.fake, RIGHT - 83, 236);
     ctx.textAlign = 'left';
   }
+  write('bold 44px', slip.title, 54, LEFT, RIGHT - LEFT - (slip.fake ? 186 : 0));
+  y -= 16;
 
-  // Details list (plain crisp black typography)
-  let y = 330;
-
-  // Urgent signs
-  ctx.font = `bold 30px ${fontSans}`;
-  ctx.fillText(isNe ? 'गम्भीर लक्षण' : 'Urgent signs', 64, y);
-  y += 42;
-  const activeUrgent = Object.entries(state.urgentFlags)
-    .filter(([, v]) => v)
-    .map(([k]) => formatUrgentKey(k, isNe));
-  ctx.font = `28px ${fontSans}`;
-  ctx.fillText(
-    activeUrgent.length > 0 ? activeUrgent.join(', ') : isNe ? 'केही छैन' : 'None',
-    64,
-    y
-  );
-
-  // Per-eye details (RIGHT first, then LEFT)
-  ['right', 'left'].forEach((eyeKey) => {
-    const eye = state[eyeKey];
-    y += 84;
-    ctx.font = `bold 30px ${fontSans}`;
-    ctx.fillText(
-      eyeKey === 'right'
-        ? isNe
-          ? 'दायाँ आँखा'
-          : 'Right eye'
-        : isNe
-          ? 'बायाँ आँखा'
-          : 'Left eye',
-      64,
-      y
-    );
-
-    y += 42;
-    ctx.font = `28px ${fontSans}`;
-    ctx.fillText(
-      `${isNe ? 'फोटो' : 'Photo'}: ${formatPhotoAdvice(eye, evaluation.urgent, isNe)}`,
-      64,
-      y
-    );
-
-    y += 40;
-    ctx.fillText(
-      `${isNe ? 'दृष्टि जाँच' : 'Vision test'}: ${formatEyeVision(eye, evaluation.urgent, isNe)}`,
-      64,
-      y
-    );
-  });
-
-  // Hospital section
-  y += 86;
-  ctx.font = `bold 30px ${fontSans}`;
-  ctx.fillText(isNe ? 'अस्पताल' : 'Hospital', 64, y);
-  y += 44;
-  ctx.font = `27px ${fontSans}`;
-  const confirmed = hospitals.filter((h) => h.confirmed);
-  if (confirmed.length === 0) {
-    ctx.fillText(isNe ? 'पुष्टि हुन बाँकी' : 'To be confirmed', 64, y);
-  } else {
-    confirmed.slice(0, 3).forEach((h) => {
-      ctx.fillText(`${isNe ? h.nameNe : h.nameEn} — ${h.phone}`, 64, y);
-      y += 40;
-    });
+  if (slip.why.text) {
+    heading(slip.why.label);
+    write('28px', slip.why.text);
   }
 
-  // Disclaimer at bottom
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(64, height - 154);
-  ctx.lineTo(width - 64, height - 154);
-  ctx.stroke();
+  heading(slip.questions.label);
+  for (const { text, answer } of slip.questions.rows) {
+    ctx.font = `bold 28px ${FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(answer, RIGHT, y);
+    ctx.textAlign = 'left';
+    write('28px', text, 40, LEFT, RIGHT - LEFT - 100);
+  }
 
-  ctx.fillStyle = '#000000';
-  ctx.font = `bold 34px ${fontSans}`;
-  ctx.fillText(
-    isNe ? 'यो रोगको पुष्टि भने होइन।' : 'This is not a diagnosis.',
-    64,
-    height - 98
-  );
+  // Both eyes side by side
+  const top = y;
+  const half = (RIGHT - LEFT) / 2;
+  let bottom = y;
+  slip.eyes.forEach((eye, i) => {
+    const x = LEFT + i * half;
+    y = top + 26;
+    write('bold 30px', eye.label, 42, x, half - 20);
+    write('28px', eye.photo, 40, x, half - 20);
+    write('28px', eye.vision, 40, x, half - 20);
+    bottom = Math.max(bottom, y);
+  });
+  y = bottom;
 
-  ctx.font = `22px ${fontSans}`;
-  ctx.fillText(
-    isNe ? 'बिरामीको नाम एपमा सेभ हुँदैन।' : 'No patient name is stored.',
-    64,
-    height - 58
-  );
+  heading(slip.next.label);
+  write('28px', slip.next.text);
 
-  return canvas;
+  heading(slip.hospital.label);
+  if (slip.hospital.list.length === 0) write('28px', slip.hospital.none);
+  else {
+    for (const h of slip.hospital.list) {
+      write(h.or ? '600 28px' : 'bold 32px', `${h.or}${h.name}`);
+      write('28px', h.place);
+      y += 8;
+    }
+    write('24px', slip.hospital.note);
+  }
+
+  y += 8;
+  line(LEFT, RIGHT, 3);
+  y += 50;
+  write('bold 34px', slip.disclaimer, 42);
+  write('24px', slip.doctor, 36);
+  return y + 34;
 }
 
 /** The slip as a PNG file, ready for saveSlip(). */
@@ -215,6 +171,17 @@ export async function saveSlip(file) {
   return 'saved';
 }
 
+/** Canvas text does not wrap by itself, and some hospital names are long. */
+function wrapText(ctx, text, maxWidth) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    const longer = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
+    if (ctx.measureText(longer).width <= maxWidth) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 function loadLocalImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -222,40 +189,4 @@ function loadLocalImage(src) {
     img.onerror = () => resolve(null);
     img.src = src;
   });
-}
-
-function formatUrgentKey(key, isNe) {
-  const mapEn = {
-    pain: 'Eye pain',
-    suddenVisionLoss: 'Sudden vision loss',
-  };
-  const mapNe = {
-    pain: 'आँखा दुख्नु',
-    suddenVisionLoss: 'एक्कासी कम देख्नु',
-  };
-  return (isNe ? mapNe : mapEn)[key] || key;
-}
-
-function formatPhotoAdvice(eye, isUrgent, isNe) {
-  if (isUrgent && !eye.photo) return isNe ? 'छोडिएको (अति जरुरी)' : 'Skipped (urgent)';
-  if (!eye.photo) return isNe ? 'जाँच बाँकी' : 'Not tested';
-  if (eye.photo.label === 'clear') return isNe ? 'स्पष्ट संकेत देखिएन' : 'No sign found';
-  if (eye.photo.label === 'cataract') return isNe ? 'रिफर' : 'Refer';
-  if (eye.photo.label === 'unsure') {
-    return (eye.photoAttempts ?? 0) >= 2
-      ? isNe
-        ? 'रिफर'
-        : 'Refer'
-      : isNe
-        ? 'अनिश्चित'
-        : 'Unsure';
-  }
-  return String(eye.photo.label);
-}
-
-function formatEyeVision(eye, isUrgent, isNe) {
-  if (isUrgent && eye.vision === null) return isNe ? 'छोडिएको' : 'Skipped';
-  if (eye.vision === 'pass') return isNe ? 'पास' : 'Pass';
-  if (eye.vision === 'refer') return isNe ? 'रिफर' : 'Refer';
-  return isNe ? 'जाँच बाँकी' : 'Not tested';
 }

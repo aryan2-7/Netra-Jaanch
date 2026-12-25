@@ -1,29 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TopBar } from '../TopBar.jsx';
-import { HOSPITALS } from '../../data/hospitals.js';
-import { EYE_ORDER } from '../../state.js';
-import {
-  URGENT_FLAG_KEYS,
-  evaluateScreening,
-  computeIsFake,
-} from '../../result.js';
+import { DISTRICTS } from '../../data/districts.js';
+import { evaluateScreening } from '../../result.js';
+import { nearestHospitals } from '../../utils/nearestHospital.js';
 import { makeSlipFile, saveSlip } from '../../utils/slipCanvas.js';
-import { t, formatDate } from '../../i18n.js';
+import { slipContent } from '../../utils/slipContent.js';
+import { t } from '../../i18n.js';
 
 /**
  * Screen 10 — Printable Referral Slip.
  * Black on white, one-colour `full-name-black.svg` logo, NO green, NO ticks, NO score numbers.
  */
 export function SlipScreen({ state, onBack }) {
-  const { lang, date, urgentFlags } = state;
+  const { lang } = state;
   const [saveMessage, setSaveMessage] = useState(null);
+  // Only kept while this page is open, so the next person starts with an empty choice.
+  const [district, setDistrict] = useState('');
   const slipFile = useRef(null);
+
+  const { urgent } = evaluateScreening(state);
+  const hospitals = useMemo(() => nearestHospitals(district, urgent), [district, urgent]);
+  const slip = slipContent(state, hospitals);
+  const districts = useMemo(
+    () => [...DISTRICTS].sort((a, b) => a[lang].localeCompare(b[lang], lang)),
+    [lang]
+  );
 
   // Made before the tap: iPhones only open the share menu right when someone taps.
   useEffect(() => {
     let left = false;
     slipFile.current = null;
-    makeSlipFile(state, HOSPITALS)
+    makeSlipFile(state, hospitals)
       .then((file) => {
         if (!left) slipFile.current = file;
       })
@@ -31,39 +38,17 @@ export function SlipScreen({ state, onBack }) {
     return () => {
       left = true;
     };
-  }, [state]);
-
-  const evaluation = evaluateScreening(state);
-  const isFake = computeIsFake(state);
-  const activeUrgent = URGENT_FLAG_KEYS.filter((k) => urgentFlags[k]);
-
-  const formattedDate = formatDate(date, lang);
-
-  function formatEyePhotoText(eye) {
-    if (evaluation.urgent && !eye.photo) return t(lang, 'slipSkippedUrgent');
-    if (!eye.photo) return t(lang, 'photoNotTested');
-    if (eye.photo.label === 'unsure' && eye.photoAttempts >= 2) {
-      return t(lang, 'photoLabels.unsureFinal');
-    }
-    return t(lang, `photoLabels.${eye.photo.label}`);
-  }
-
-  function formatEyeVisionText(eye) {
-    if (evaluation.urgent && eye.vision === null) return t(lang, 'slipSkipped');
-    return t(lang, eye.vision ?? 'pending');
-  }
+  }, [state, hospitals]);
 
   async function handleSaveImage() {
     try {
-      const how = await saveSlip(slipFile.current ?? (await makeSlipFile(state, HOSPITALS)));
+      const how = await saveSlip(slipFile.current ?? (await makeSlipFile(state, hospitals)));
       setSaveMessage(how === 'cancelled' ? null : { ok: true, text: t(lang, how === 'shared' ? 'slipShared' : 'slipSaved') });
     } catch (err) {
       console.error(err);
       setSaveMessage({ ok: false, text: t(lang, 'slipSaveError') });
     }
   }
-
-  const confirmedCount = HOSPITALS.filter((h) => h.confirmed).length;
 
   return (
     <section className="flex flex-col flex-1 min-h-dvh bg-paper">
@@ -75,76 +60,108 @@ export function SlipScreen({ state, onBack }) {
         onBack={onBack}
       />
 
+      <label className="no-print block px-5 pb-3 text-[18px] font-bold text-ink">
+        {t(lang, 'slipDistrictAsk')}
+        <select
+          value={district}
+          onChange={(e) => {
+            setDistrict(e.target.value);
+            setSaveMessage(null);
+          }}
+          className={`mt-1.5 block w-full min-h-[56px] rounded-2xl border-[2.5px] px-3 text-[19px] font-semibold text-ink ${
+            district ? 'border-brand bg-white' : 'border-ink bg-gold/50'
+          }`}
+        >
+          <option value="" disabled>
+            {t(lang, 'slipDistrictPick')}
+          </option>
+          {districts.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d[lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+
       {/* Crisp black-on-white printable slip card */}
       <article className="print-only-card flex-1 min-h-0 overflow-y-auto bg-white mx-5 mt-1 mb-3 px-4.5 py-4 text-black shadow-[0_0_0_1.5px_#DCC9C0] flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3 border-b-[3px] border-black pb-2.5">
           <img
             src="/full-name-black.svg"
             alt={t(lang, 'appName')}
-            className="w-[140px] h-auto"
+            className="w-[125px] h-auto"
           />
-          <span className="text-[17px] text-black text-right font-medium">
-            {t(lang, 'slipDate')}: {formattedDate}
-          </span>
+          <p className="text-[16px] leading-[1.35] text-black text-right font-medium">
+            {slip.date}
+            <br />
+            {slip.time}
+          </p>
         </div>
 
         <div className="flex items-baseline justify-between gap-2">
-          <h1 className="text-[23px] font-bold leading-snug text-black">
-            {evaluation.urgent
-              ? t(lang, 'resultBannerUrgent')
-              : evaluation.refer
-                ? t(lang, 'resultBannerRefer')
-                : t(lang, 'resultBannerNoRefer')}
-          </h1>
-          {isFake && (
+          <h1 className="text-[23px] font-bold leading-snug text-black">{slip.title}</h1>
+          {slip.fake && (
             <span className="text-[16px] font-bold border border-black px-2 py-0.5 shrink-0">
-              {t(lang, 'fakeDataBadge')}
+              {slip.fake}
             </span>
           )}
         </div>
 
-        <dl className="text-[18px] leading-[1.4] space-y-2.5 text-black">
+        <dl className="text-[17px] leading-[1.4] space-y-2.5 text-black">
+          {slip.why.text && (
+            <div>
+              <dt className="font-bold">{slip.why.label}</dt>
+              <dd>{slip.why.text}</dd>
+            </div>
+          )}
+
           <div>
-            <dt className="font-bold">{t(lang, 'resultUrgentRow')}</dt>
-            <dd>
-              {activeUrgent.length > 0
-                ? activeUrgent.map((k) => t(lang, `urgentFlags.${k}.label`)).join(', ')
-                : t(lang, 'resultNone')}
-            </dd>
+            <dt className="font-bold">{slip.questions.label}</dt>
+            {slip.questions.rows.map((q) => (
+              <dd key={q.key} className="flex justify-between gap-3">
+                {q.text} <b>{q.answer}</b>
+              </dd>
+            ))}
           </div>
 
-          {EYE_ORDER.map((eye) => (
-            <div key={eye}>
-              <dt className="font-bold">
-                {t(lang, eye === 'right' ? 'rightEyeShort' : 'leftEyeShort')}
-              </dt>
-              <dd>
-                {t(lang, 'resultPhotoLabel')}: {formatEyePhotoText(state[eye])}
-                <br />
-                {t(lang, 'resultVisionLabel')}: {formatEyeVisionText(state[eye])}
-              </dd>
-            </div>
-          ))}
+          <div className="grid grid-cols-2 gap-3">
+            {slip.eyes.map((eye) => (
+              <div key={eye.key}>
+                <dt className="font-bold">{eye.label}</dt>
+                <dd>{eye.photo}</dd>
+                <dd>{eye.vision}</dd>
+              </div>
+            ))}
+          </div>
 
           <div>
-            <dt className="font-bold">{t(lang, 'slipHospitalLabel')}</dt>
-            {confirmedCount === 0 ? (
-              <dd>{t(lang, 'slipHospitalPending')}</dd>
+            <dt className="font-bold">{slip.next.label}</dt>
+            <dd>{slip.next.text}</dd>
+          </div>
+
+          <div>
+            <dt className="font-bold">{slip.hospital.label}</dt>
+            {slip.hospital.list.length === 0 ? (
+              <dd>{slip.hospital.none}</dd>
             ) : (
-              <dd className="space-y-1">
-                {HOSPITALS.filter((h) => h.confirmed).map((h) => (
-                  <p key={h.id}>
-                    {lang === 'ne' ? h.nameNe : h.nameEn} — {h.phone}
-                  </p>
+              <>
+                {slip.hospital.list.map((h) => (
+                  <dd key={h.key} className="pb-1">
+                    {h.or}
+                    <b className={h.or ? 'font-semibold' : 'text-[20px]'}>{h.name}</b>
+                    <br />
+                    {h.place}
+                  </dd>
                 ))}
-              </dd>
+                <dd className="text-[16px]">{slip.hospital.note}</dd>
+              </>
             )}
           </div>
         </dl>
 
-        <div className="mt-auto pt-3 space-y-0.5">
-          <p className="text-[19px] font-bold text-black">{t(lang, 'disclaimer')}</p>
-          <p className="text-[16px] text-black">{t(lang, 'slipNoNameNote')}</p>
+        <div className="mt-auto pt-2 border-t-2 border-black">
+          <p className="text-[19px] font-bold text-black">{slip.disclaimer}</p>
+          <p className="text-[16px] text-black">{slip.doctor}</p>
         </div>
       </article>
 
