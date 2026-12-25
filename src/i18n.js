@@ -46,9 +46,8 @@ export const DICTIONARY = {
     eyeSideReminder: 'दायाँ र बायाँ भन्नाले बिरामीको आफ्नै आँखा हो, स्क्रिनको होइन।',
 
     // Screen 1: Start
-    startTitle: 'घरमै छिटो आँखा जाँच गर्नुहोस्',
+    startTitle: '३ मिनेटमा आँखा जाँच',
     startBody: 'सुरक्षा प्रश्न, फोटो र दृष्टि जाँच। करिब ३ मिनेट।',
-    startTime: 'करिब ३ मिनेट',
     startStep1: 'सुरक्षा प्रश्न',
     startStep2: 'आँखाको फोटो',
     startStep3: 'दृष्टि जाँच',
@@ -195,9 +194,8 @@ export const DICTIONARY = {
     leftEyeShort: 'Left eye',
     eyeSideReminder: 'Right and left mean the person’s own eyes, not the screen.',
 
-    startTitle: 'Screen eyes quickly at home',
+    startTitle: 'Eye check in 3 minutes',
     startBody: 'Safety questions, eye photo, and vision check. About 3 minutes.',
-    startTime: 'About 3 minutes',
     startStep1: 'Safety questions',
     startStep2: 'Eye photo',
     startStep3: 'Vision check',
