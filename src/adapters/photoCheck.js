@@ -1,12 +1,6 @@
 /**
  * Adapter for Aryan's `src/camera/eye-model.js` and `src/camera/camera.js`.
  *
- * When merging `aryan/camera-model` + `aashish/train-model` (v2):
- *   1. Copy BOTH `model.onnx` (17.1 MB) and `model.json` together into `public/model/`.
- *   2. Verify `src/camera/eye-model.js` loads from `/model/` (NOT `../../public/model/`),
- *      because Vite serves `public/` at `/` after build & deploy.
- *   3. Uncomment the two imports below and connect `loadModel()` / `scorePhoto(canvas)`.
- *
  * Contract from Aryan's module:
  *   loadModel()          -> Promise<void> (takes a few seconds; ~32 MB first time)
  *   scorePhoto(canvas)   -> Promise<{ label: 'clear' | 'cataract' | 'unsure', score: number }>
@@ -17,10 +11,8 @@
  *   `photo` as `null` and ask the person to try again.
  */
 
-// TODO (when merging aryan/camera-model):
-// import { loadModel, scorePhoto } from '../camera/eye-model.js';
-
-export const MODEL_BASE_URL = '/model/';
+import { loadFinder } from '../camera/camera.js';
+import { loadModel, scorePhoto } from '../camera/eye-model.js';
 
 const MOCK_PRESETS = {
   clear: { label: 'clear', score: 0.12 },
@@ -30,31 +22,20 @@ const MOCK_PRESETS = {
 
 /**
  * Safe preload hook called when the app opens (non-blocking).
- * Returns { status: 'ready' | 'missing' | 'error', error?: string }.
+ * Returns { status: 'ready' | 'error', error?: string }.
  */
 export async function preloadEyeModel({ useMockData = true } = {}) {
   if (useMockData) {
     return { status: 'ready' };
   }
 
+  // The camera needs the face finder, which also takes a few seconds. Not awaited,
+  // because the camera loads it again if this fails and shows its own message.
+  loadFinder().catch(console.error);
+
   try {
-    // Check that model.json & model.onnx are placed in public/model/
-    const res = await fetch(`${MODEL_BASE_URL}model.json`, { method: 'HEAD' });
-    if (!res.ok) {
-      return {
-        status: 'error',
-        error: 'Model files missing in public/model/ (model.onnx + model.json).',
-      };
-    }
-
-    // TODO (when merging aryan/camera-model):
-    // await loadModel();
-    // return { status: 'ready' };
-
-    return {
-      status: 'error',
-      error: 'Aryan’s src/camera/eye-model.js is not wired in yet.',
-    };
+    await loadModel();
+    return { status: 'ready' };
   } catch (err) {
     return {
       status: 'error',
@@ -84,11 +65,8 @@ export async function runPhotoCheck(
     };
   }
 
-  // TODO (when merging aryan/camera-model):
-  // const photo = await scorePhoto(canvasOrImage); // { label, score }
-  // return { photo, source: 'real' };
-
-  throw new Error(
-    'Live eye model is not connected yet. Merge src/camera/eye-model.js and copy v2 model files to public/model/.'
-  );
+  // The model keeps the phone busy, so let the waiting screen show first.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const photo = await scorePhoto(canvasOrImage);
+  return { photo, source: 'real' };
 }

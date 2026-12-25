@@ -4,6 +4,7 @@ import { TopBar } from '../TopBar.jsx';
 import { GuidePicture } from '../GuidePicture.jsx';
 import { EyePairIndicator } from '../EyePairIndicator.jsx';
 import { runPhotoCheck } from '../../adapters/photoCheck.js';
+import { EyeCamera } from '../../camera/EyeCamera.jsx';
 import {
   areBothPhotosFinalized,
   needsPhotoRetake,
@@ -43,7 +44,7 @@ export function PhotoScreen({
   );
   const eyeShort = t(lang, activeEye === 'right' ? 'rightEyeShort' : 'leftEyeShort');
 
-  async function executeCheck(canvasOrPreviewUrl, options) {
+  async function executeCheck(canvasOrPreviewUrl, options, previewUrl = canvasOrPreviewUrl) {
     setLoading(true);
     try {
       const { photo, source } = await runPhotoCheck(canvasOrPreviewUrl, options);
@@ -53,7 +54,7 @@ export function PhotoScreen({
           ? eyeState.photoAttempts + 1
           : 1;
 
-      onPhotoResult(activeEye, photo, source, canvasOrPreviewUrl);
+      onPhotoResult(activeEye, photo, source, previewUrl);
 
       if (photo.label === 'unsure' && willBeAttempts < 2) {
         // Ask for ONE more photo on Screen 4
@@ -68,11 +69,20 @@ export function PhotoScreen({
       }
     } catch (err) {
       // Safety rule: never default to 'clear' when the model fails.
-      onPhotoError(activeEye, err?.message || t(lang, 'photoErrorBody'), canvasOrPreviewUrl);
+      onPhotoError(activeEye, err?.message || t(lang, 'photoErrorBody'), previewUrl);
       setMode('intro');
     } finally {
       setLoading(false);
     }
+  }
+
+  // Live Mode: the camera gives a canvas, or null if they went back
+  async function handleEyePhoto(photo) {
+    if (!photo) {
+      setMode('intro');
+      return;
+    }
+    await executeCheck(photo, { useMockData: false }, null);
   }
 
   async function handleSimulate(mockLabel) {
@@ -130,7 +140,20 @@ export function PhotoScreen({
     />
   );
 
-  // Screen 5 — Dark Camera View
+  // Screen 5 — real camera in Live Mode
+  if (mode === 'camera' && !useMockData) {
+    if (!loading) {
+      return <EyeCamera eye={activeEye} lang={lang} onDone={handleEyePhoto} />;
+    }
+    return (
+      <section className="flex flex-col flex-1 min-h-dvh bg-paper text-ink items-center justify-center gap-4 px-6">
+        <img src="/waiting-eye.svg" alt="" className="w-20 h-20" />
+        <p role="status" className="text-[20px] font-bold">{t(lang, 'pleaseWait')}</p>
+      </section>
+    );
+  }
+
+  // Screen 5 — Dark Camera View (drawing for Demo Mode)
   if (mode === 'camera') {
     const checks = [
       { key: 'center', on: true },
@@ -358,10 +381,6 @@ export function PhotoScreen({
         <p className="text-[17px] text-ink-soft font-medium">
           {t(lang, 'photoGlassesTip')}
         </p>
-
-        {!useMockData && (
-          <p className="text-[16px] text-ink-soft">{t(lang, 'photoLivePlaceholder')}</p>
-        )}
       </div>
 
       {/* Single primary action at the bottom */}
