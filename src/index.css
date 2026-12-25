@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./start.css";
 
 @font-face {
   font-family: "Baloo 2";

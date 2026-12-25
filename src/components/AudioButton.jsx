@@ -7,7 +7,7 @@ import { t } from '../i18n.js';
  * Blueprint सुन्नुहोस् pill button.
  * Hides itself cleanly when no recorded audio file exists for the current screen.
  */
-export function AudioButton({ audioKey, lang, inverted = false, className = '' }) {
+export function AudioButton({ audioKey, lang, inverted = false, round = false, className = '' }) {
   const [available, setAvailable] = useState(false);
   const [playing, setPlaying] = useState(false);
 
@@ -33,14 +33,14 @@ export function AudioButton({ audioKey, lang, inverted = false, className = '' }
     <button
       type="button"
       onClick={handlePlay}
-      className={`inline-flex items-center gap-2 min-h-12 px-3.5 rounded-full font-bold text-[18px] leading-none shrink-0 transition-colors ${
+      className={`inline-flex items-center justify-center gap-2 ${round ? 'w-13 h-13' : 'min-h-12 px-3.5'} rounded-full font-bold text-[18px] leading-none shrink-0 transition-colors ${
         inverted
           ? 'bg-white text-ink active:bg-slate-100'
           : 'bg-brand-light text-brand active:bg-brand active:text-white'
       } ${className}`}
     >
       <Volume2 className="w-6 h-6 shrink-0" strokeWidth={2.2} />
-      <span>{playing ? t(lang, 'audioPlaying') : t(lang, 'listenAudio')}</span>
+      <span className={round ? 'sr-only' : ''}>{playing ? t(lang, 'audioPlaying') : t(lang, 'listenAudio')}</span>
     </button>
   );
 }

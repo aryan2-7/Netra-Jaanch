@@ -46,6 +46,10 @@ export const DICTIONARY = {
     // Screen 1: Start
     startTitle: 'घरमै छिटो आँखा जाँच गर्नुहोस्',
     startBody: 'सुरक्षा प्रश्न, फोटो र दृष्टि जाँच। करिब ३ मिनेट।',
+    startTime: 'करिब ३ मिनेट',
+    startStep1: 'सुरक्षा प्रश्न',
+    startStep2: 'आँखाको फोटो',
+    startStep3: 'दृष्टि जाँच',
     consentShort: 'पहिले अनुमति लिनुहोस्। फोटो यही फोनमा मात्र बस्छ।',
     consentExtra: 'बिरामीको नाम, फोन वा ठेगाना नराख्नुहोस्।',
     startButton: 'जाँच सुरु गर्नुहोस्',
@@ -201,6 +205,10 @@ export const DICTIONARY = {
 
     startTitle: 'Screen eyes quickly at home',
     startBody: 'Safety questions, eye photo, and vision check. About 3 minutes.',
+    startTime: 'About 3 minutes',
+    startStep1: 'Safety questions',
+    startStep2: 'Eye photo',
+    startStep3: 'Vision check',
     consentShort: 'Ask permission first. Photos stay only on this phone.',
     consentExtra: 'Do not enter the person’s name, phone, or address.',
     startButton: 'Start Screening',
