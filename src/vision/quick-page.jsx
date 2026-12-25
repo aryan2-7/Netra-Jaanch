@@ -6,8 +6,6 @@ import '../index.css'
 import { QuickE, TEXT } from './quick-e.jsx'
 import { toSnellen } from './acuity.js'
 import { LETTERS } from './letters.js'
-import { load } from './real-size.js'
-import { MatchPhone } from './match-phone.jsx'
 import { GuidePicture } from '../components/GuidePicture.jsx'
 
 const UI = {
@@ -25,7 +23,6 @@ const UI = {
     normal: '६/६ सामान्य दृष्टि हो। दोस्रो अंक जति ठूलो, दृष्टि उति कमजोर।',
     far: 'यो नजिकको जाँच हो। यसले चश्माको पावर नाप्दैन, र टाढा धमिलो देखिने समस्या छुट्न सक्छ।',
     toE: 'अक्षर नचिन्ने भए E ले जाँच्नुहोस्', toLetters: 'नेपाली अक्षरले जाँच्नुहोस्', word: 'अक्षर',
-    setup: 'फोन र दूरी मिलाउनुहोस् (एक पटक)', ready: 'फोन र दूरी मिलाइएको छ',
   },
   en: {
     head: {
@@ -41,7 +38,6 @@ const UI = {
     normal: '6/6 is normal sight. A bigger second number means weaker sight.',
     far: 'This is a near test. It does not measure glasses power, and it can miss blurry far sight.',
     toE: 'Use the E instead, no reading needed', toLetters: 'Use Nepali letters', word: 'letter',
-    setup: 'Match this phone and your arm (once)', ready: 'Phone and arm are matched',
   },
 }
 
@@ -112,7 +108,6 @@ function Page() {
   const [lang, setLang] = useState('ne')
   const [eye, setEye] = useState('right')
   const [out, setOut] = useState({})
-  const [setup, setSetup] = useState(false)
   const [kindOf, setKindOf] = useState('letters')
   const u = UI[lang]
   const finish = (result, answers) => {
@@ -121,12 +116,9 @@ function Page() {
   }
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col bg-paper text-ink">
-      {setup
-        ? <MatchPhone lang={lang} onDone={() => setSetup(false)} />
-        : eye
+      {eye
         ? <QuickE key={eye + kindOf} eye={eye} kind={kindOf} lang={lang} onDone={finish} picture={<GuidePicture name="test" mirrored={eye === 'left'} letter={kindOf} />}>
             {eye === 'right' && <button type="button" onClick={() => setKindOf(kindOf === 'e' ? 'letters' : 'e')} className="min-h-11 text-[17px] font-bold text-brand underline">{kindOf === 'e' ? u.toLetters : u.toE}</button>}
-            {eye === 'right' && <button type="button" onClick={() => setSetup(true)} className="min-h-11 text-[17px] font-bold text-brand underline">{load().matched ? u.ready : u.setup}</button>}
           </QuickE>
         : <Result kindOf={kindOf} out={out} u={UI[lang]} lang={lang} onAgain={() => { setOut({}); setEye('right') }} />}
       <button type="button" onClick={() => setLang(lang === 'ne' ? 'en' : 'ne')}

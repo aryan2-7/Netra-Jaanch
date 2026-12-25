@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import { RULES, step } from './acuity.js'
-import { drawable, letterPx, letterSizes, load } from './real-size.js'
+import { drawable, letterPx, letterSizes, USUAL } from './real-size.js'
 import { LETTERS } from './letters.js'
 
 const TURN = { right: 0, down: 90, left: 180, up: 270 }
@@ -78,8 +78,7 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, p
   const [blank, setBlank] = useState(false)
   const locked = useRef(false) // a swipe that ends on a button must not answer twice
   const from = useRef(null)
-  const [me] = useState(load)
-  const [sizes] = useState(() => (kind === 'e' ? drawable(me) : letterSizes(me)))
+  const [sizes] = useState(() => (kind === 'e' ? drawable(USUAL) : letterSizes(USUAL)))
   const plain = sizes.map((s) => s.size)
   const { size } = step(answers, plain)
 
@@ -172,7 +171,7 @@ export function QuickE({ eye, kind = 'letters', lang = 'ne', startNow = false, p
       <div className="grid min-h-[130px] flex-1 place-items-center">
         {!blank && size !== undefined && (kind === 'e'
           ? <LetterE px={sizes.find((s) => s.size === size).px} size={size} direction={q.shown} />
-          : <Letter px={letterPx(me, size, LETTERS[q.shown].add)} size={size} name={q.shown} />)}
+          : <Letter px={letterPx(USUAL, size, LETTERS[q.shown].add)} size={size} name={q.shown} />)}
       </div>
       <p className="px-5 pb-2 text-center text-[22px] font-bold">{kind === 'e' ? t.ask : t.askLetter}</p>
       {kind === 'e' ? (

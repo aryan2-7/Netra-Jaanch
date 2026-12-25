@@ -3,8 +3,6 @@ import { TopBar } from '../TopBar.jsx';
 import { GuidePicture } from '../GuidePicture.jsx';
 import { EyePairIndicator } from '../EyePairIndicator.jsx';
 import { QuickE } from '../../vision/quick-e.jsx';
-import { MatchPhone } from '../../vision/match-phone.jsx';
-import { load } from '../../vision/real-size.js';
 import { areBothVisionsComplete } from '../../result.js';
 import { t, toLocalDigits } from '../../i18n.js';
 
@@ -17,7 +15,7 @@ import { t, toLocalDigits } from '../../i18n.js';
 export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
   const { lang, useMockData } = state;
   const [activeEye, setActiveEye] = useState('right');
-  const [mode, setMode] = useState('intro'); // 'intro' | 'active' | 'match'
+  const [mode, setMode] = useState('intro'); // 'intro' | 'active'
   const [kind, setKind] = useState('letters'); // 'letters' | 'e'
 
   const stepTitle = `${t(lang, 'stepPrefix')} ${toLocalDigits(3, lang)}/${toLocalDigits(4, lang)}: ${t(lang, 'stepVisionLabel')}`;
@@ -38,14 +36,6 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
   }
 
   const picture = <GuidePicture name="test" mirrored={activeEye === 'left'} letter={kind} />;
-
-  if (mode === 'match') {
-    return (
-      <section className="flex flex-col flex-1 min-h-dvh bg-paper text-ink">
-        <MatchPhone lang={lang} onDone={() => setMode('intro')} />
-      </section>
-    );
-  }
 
   // Screen 7 — the test itself: white page, black letter, nothing else moves
   if (mode === 'active') {
@@ -94,14 +84,9 @@ export function TestScreen({ state, onVisionResult, onBack, onContinue }) {
         </p>
 
         {activeEye === 'right' && (
-          <div className="flex flex-col items-start text-[17px] font-bold text-brand">
-            <button type="button" onClick={() => setKind(kind === 'e' ? 'letters' : 'e')} className="min-h-11 text-left underline underline-offset-4">
-              {t(lang, kind === 'e' ? 'testUseLetters' : 'testUseE')}
-            </button>
-            <button type="button" onClick={() => setMode('match')} className="min-h-11 text-left underline underline-offset-4">
-              {t(lang, load().matched ? 'testMatched' : 'testMatch')}
-            </button>
-          </div>
+          <button type="button" onClick={() => setKind(kind === 'e' ? 'letters' : 'e')} className="self-start min-h-11 text-left text-[17px] font-bold text-brand underline underline-offset-4">
+            {t(lang, kind === 'e' ? 'testUseLetters' : 'testUseE')}
+          </button>
         )}
 
         {/* Compact demo shortcut so team can quickly test Pass/Refer without playing all trials */}

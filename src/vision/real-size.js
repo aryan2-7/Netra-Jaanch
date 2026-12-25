@@ -1,26 +1,5 @@
-// Turns logMAR sizes into pixels on this phone, at this person's distance.
-const CARD = 'netra-px-per-mm'
-const ARM = 'netra-arm-cm'
-export const CARD_MM = 54 // short side of any bank card
-export const USUAL = { pxPerMm: 6.2, cm: 60 } // most phones, and a guess for arm's length
-
-const screenId = () => `${screen.width}x${devicePixelRatio}`
-export function load() {
-  try {
-    const card = JSON.parse(localStorage.getItem(CARD))
-    const cm = Number(localStorage.getItem(ARM))
-    const matched = card?.screen === screenId() && card.pxPerMm > 0
-    return { pxPerMm: matched ? card.pxPerMm : USUAL.pxPerMm, cm: cm > 0 ? cm : USUAL.cm, matched: matched && cm > 0 }
-  } catch {
-    return { ...USUAL, matched: false }
-  }
-}
-export function save({ pxPerMm, cm }) {
-  try {
-    localStorage.setItem(CARD, JSON.stringify({ screen: screenId(), pxPerMm }))
-    localStorage.setItem(ARM, String(cm))
-  } catch {} // private browsing, it just uses the usual sizes
-}
+// Turns logMAR sizes into pixels. The same guess for every phone and every arm, so the real size can be a bit off.
+export const USUAL = { pxPerMm: 6.2, cm: 60 } // most phones, and arm's length
 
 // each bar of the E is a whole number of screen dots, so small ones stay sharp.
 // the size we calculate with is the one really drawn, not the one we wanted
