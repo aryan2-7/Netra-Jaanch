@@ -175,17 +175,44 @@ export async function renderReferralSlipCanvas(state, hospitals = []) {
   return canvas;
 }
 
-export async function downloadReferralSlip(state, hospitals = []) {
+/** The slip as a PNG file, ready for saveSlip(). */
+export async function makeSlipFile(state, hospitals = []) {
   const canvas = await renderReferralSlipCanvas(state, hospitals);
-  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('could not make the slip picture');
   const datePart = (state.date || new Date().toISOString()).slice(0, 10);
+  return new File([blob], `netra-jaanch-referral-${datePart}.png`, { type: 'image/png' });
+}
+
+// iPads say they are a Mac, but a Mac has no touch screen
+const isApplePhone = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/**
+ * Saves the slip on the phone. Works without internet.
+ * iPhones do not save download links in an app opened from the home screen, so there we open the
+ * share menu, which has "Save Image". Call this straight from the tap, or the iPhone refuses.
+ * Returns 'saved', 'shared' or 'cancelled'.
+ */
+export async function saveSlip(file) {
+  if (isApplePhone() && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (err) {
+      if (err.name === 'AbortError') return 'cancelled'; // they closed the menu
+      throw err;
+    }
+  }
   const link = document.createElement('a');
-  link.download = `netra-jaanch-referral-${datePart}.png`;
-  link.href = dataUrl;
+  link.download = file.name;
+  link.href = URL.createObjectURL(file);
   document.body.appendChild(link);
   link.click();
-  document.body.removeChild(link);
-  return dataUrl;
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  return 'saved';
 }
 
 function loadLocalImage(src) {
