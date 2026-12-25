@@ -1,6 +1,6 @@
 /* The moving 3D pictures on the photo page and the vision test page (GuidePicture.jsx). */
 .gp { position: relative; width: 100%; max-width: 288px; align-self: center; flex: none; }
-@media (max-height: 700px) { .gp-test { max-width: 240px; } }
+@media (max-height: 700px) { .gp-test { max-width: 160px; } }
 .gp span { position: absolute; }
 .gp img { display: block; width: 100%; max-width: none; height: auto; user-select: none; animation: 5s linear infinite both; }
 .gp-mirrored, .gp-mirrored .gp-letter { scale: -1 1; }

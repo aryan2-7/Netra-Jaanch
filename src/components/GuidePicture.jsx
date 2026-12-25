@@ -9,16 +9,16 @@ const LAYERS = {
  * The moving 3D pictures on the photo page and the vision test page (motion is in guides.css).
  *   photo - the phone comes to the right distance and takes the photo
  *   test  - a hand covers one eye, the other eye reads a letter that gets smaller
- * `mirrored` covers the other eye; the letter itself is never mirrored.
+ * `mirrored` covers the other eye; the letter itself is never mirrored. `letter` is 'letters' or 'e', like the test.
  */
-export function GuidePicture({ name, mirrored = false }) {
+export function GuidePicture({ name, mirrored = false, letter = 'letters' }) {
   return (
     <div className={`gp gp-${name} ${mirrored ? 'gp-mirrored' : ''}`} style={{ aspectRatio: GUIDES[name].shape }} aria-hidden="true">
       {LAYERS[name].map((layer) => {
-        const [left, top, width] = GUIDES[name][layer];
+        const [left, top, width] = GUIDES[name][layer === 'letter' && letter === 'e' ? 'letter-e' : layer];
         return (
           <span key={layer} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
-            <img src={`/pictures/g-${name}-${layer}.webp`} alt="" draggable="false" className={`gp-${layer}`} />
+            <img src={`/pictures/g-${name}-${layer}${layer === 'letter' && letter === 'e' ? '-e' : ''}.webp`} alt="" draggable="false" className={`gp-${layer}`} />
           </span>
         );
       })}
