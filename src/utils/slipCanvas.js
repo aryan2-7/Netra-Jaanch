@@ -6,7 +6,7 @@ import { toLocalDigits } from '../i18n.js';
  * - Zero external network calls.
  * - One-colour logo (`/full-name-black.svg` when available, text fallback otherwise).
  * - NO green, NO ticks, NO raw numeric scores.
- * - Always prints "यो रोगको निदान होइन।" / "This is not a diagnosis."
+ * - Always prints "यो रोगको पुष्टि भने होइन।" / "This is not a diagnosis."
  */
 export async function renderReferralSlipCanvas(state, hospitals = []) {
   const width = 900;
@@ -167,7 +167,7 @@ export async function renderReferralSlipCanvas(state, hospitals = []) {
   ctx.fillStyle = '#000000';
   ctx.font = `bold 34px ${fontSans}`;
   ctx.fillText(
-    isNe ? 'यो रोगको निदान होइन।' : 'This is not a diagnosis.',
+    isNe ? 'यो रोगको पुष्टि भने होइन।' : 'This is not a diagnosis.',
     64,
     height - 98
   );

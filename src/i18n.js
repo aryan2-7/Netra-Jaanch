@@ -3,7 +3,7 @@
  *
  * Wording rules:
  *   - Never say "diagnosis", "healthy", or "you have cataract".
- *   - Every result screen and slip must show "यो रोगको निदान होइन।" / "This is not a diagnosis."
+ *   - Every result screen and slip must show "यो रोगको पुष्टि भने होइन।" / "This is not a diagnosis."
  *   - Do NOT show raw model score numbers to people.
  *   - Left/Right always mean the PERSON's own eyes, not the screen's.
  *   - Right eye first, then Left eye.
@@ -13,7 +13,7 @@ export const DICTIONARY = {
   ne: {
     appName: 'नेत्र जाँच',
     appSubtitle: 'मोतिबिन्दु प्रारम्भिक जाँच',
-    disclaimer: 'यो रोगको निदान होइन।',
+    disclaimer: 'यो रोगको पुष्टि भने होइन।',
     disclaimerDetail:
       'यो एपले मोतिबिन्दुको सम्भावित संकेत जाँच्न र आँखा अस्पतालमा रिफर गर्न मात्र मद्दत गर्छ। निदान आँखा चिकित्सकले मात्र गर्न सक्नुहुन्छ।',
     back: 'पछाडि',

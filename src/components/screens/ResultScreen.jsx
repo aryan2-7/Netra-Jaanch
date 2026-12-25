@@ -10,7 +10,7 @@ import { t, toLocalDigits } from '../../i18n.js';
  *   - Shows immediately with NO animation, NO suspense, NO celebration.
  *   - Refer: dark ink text on Gold (#F4C05F) — NOT white on amber.
  *   - No referral: white top half with bottom ink border + info icon — NO green and NO tick!
- *   - Always shows "यो रोगको निदान होइन।" / "This is not a diagnosis."
+ *   - Always shows "यो रोगको पुष्टि भने होइन।" / "This is not a diagnosis."
  *   - Never shows raw model score numbers to people.
  */
 export function ResultScreen({ state, onBack, onGenerateSlip, onReset }) {
