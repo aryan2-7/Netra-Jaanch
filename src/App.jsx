@@ -14,7 +14,7 @@ export default function App() {
   const [screeningState, dispatch] = useReducer(
     screeningReducer,
     undefined,
-    () => createInitialState({ lang: 'ne', useMockData: true })
+    () => createInitialState({ lang: 'ne', useMockData: false })
   );
 
   // Preload v2 ONNX model in the background when Live Mode is active.
