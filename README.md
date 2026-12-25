@@ -114,7 +114,7 @@ Photos of the same eye, person or series were kept in one set as far as we could
 |---|---|
 | **Aashish Dangal** | Photo model, app design, Nepali text and audio, vision test |
 | **Aryan Khatri** | Camera, eye finder, data |
-| **Pratisthit Khaniya** | First version of the vision test (turning E), referral slip details, nearest hospital, voice clips, README |
+| **Pratisthit Khaniya** | First version of the vision test (turning E), referral slip details, README |
 | **Shresh Khanal** | App screens, referral rules, slip |
 
 How we work together: [`team_convention.md`](team_convention.md)
