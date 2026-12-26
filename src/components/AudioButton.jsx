@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Volume2 } from 'lucide-react';
-import { checkAudioAvailable, playAudio } from '../adapters/audio.js';
+import { checkAudioAvailable, playAudio, stopAudio } from '../adapters/audio.js';
 import { t } from '../i18n.js';
 
 /**
@@ -18,6 +18,8 @@ export function AudioButton({ audioKey, lang, inverted = false, round = false, c
     });
     return () => {
       cancelled = true;
+      // Otherwise the old page keeps talking over the next one, or in the other language.
+      stopAudio();
     };
   }, [audioKey, lang]);
 
