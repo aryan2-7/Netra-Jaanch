@@ -8,7 +8,7 @@
 
 Netra Jaanch is a phone app that helps a health worker or family member decide who should see an eye doctor for possible cataract. It asks two safety questions, takes a photo of each eye, runs a short vision test, and makes a referral slip that names the nearest eye hospital.
 
-It works in Nepali and English, with voice guidance in Nepali. After the first load it works without internet.
+It works in Nepali and English, with voice guidance in both. After the first load it works without internet.
 
 > [!IMPORTANT]
 > **This is not a diagnosis.** Netra Jaanch is a hackathon prototype. It has not been tested on patients or approved by a doctor. Only an eye doctor can diagnose cataract.
@@ -77,11 +77,11 @@ All of these rules live in one file, [`src/result.js`](src/result.js).
 | **Photo check** | A MobileNetV3-Large model gives each eye *clear*, *cataract* or *unsure*. It runs on the phone with ONNX Runtime Web. | [`public/model/`](public/model/) |
 | **Vision test** | Picks the next letter size from all the answers so far, and usually finishes in 8 to 14 answers per eye. | [`src/vision/`](src/vision/) |
 | **Referral slip** | Gives the reason, both safety answers, what to do next, and the nearest eye hospital for the chosen district. Urgent people only see hospitals listed with emergency eye care. | [`src/utils/`](src/utils/) |
-| **Voice** | Nine recorded Nepali clips, one for each step. | [`public/audio/`](public/audio/) |
+| **Voice** | Nine clips in each language, one for each step. Nepali is a recorded person. English is a computer voice. | [`public/audio/`](public/audio/) |
 | **App** | React and Vite, installable as a web app and saved on the phone for offline use. | [`src/`](src/) |
 | **Training** | PyTorch code to train, check and export the photo model. | [`ml/`](ml/) |
 
-The first load is about 39 MB, because the models are saved on the phone.
+The first load is about 41 MB, because the models are saved on the phone.
 
 **Privacy:** photos are checked on the phone and are not uploaded. The app never asks for a name, phone number or address.
 
@@ -124,6 +124,7 @@ How we work together: [`team_convention.md`](team_convention.md)
 - [ONNX Runtime Web](https://www.npmjs.com/package/onnxruntime-web), MIT
 - [Baloo 2](https://github.com/EkType/Baloo2) font, [SIL Open Font License](public/fonts/OFL.txt)
 - [Lucide](https://lucide.dev) icons, ISC
+- English voice made with [Kokoro](https://github.com/hexgrad/kokoro), Apache 2.0
 - MobileNetV3 weights from [torchvision](https://github.com/pytorch/vision), used as the starting point for training
 - District positions from [geoJSON-Nepal](https://github.com/mesaugat/geoJSON-Nepal), MIT
 - The photo sources are listed in the `source` column of [`ml/data/splits.csv`](ml/data/splits.csv). The photos themselves are not in this repository.
