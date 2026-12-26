@@ -83,7 +83,7 @@ All of these rules live in one file, [`src/result.js`](src/result.js).
 
 The first load is about 41 MB, because the models are saved on the phone.
 
-**Privacy:** photos are checked on the phone and are not uploaded. The app never asks for a name, phone number or address. It asks for the location when it opens, only to find the nearest eye hospital, and does not save it or send it anywhere.
+**Privacy:** photos are checked on the phone and are not uploaded. The app never asks for a name, phone number or address. It asks for the location on the start page, only to find the nearest eye hospital, and does not save it or send it anywhere.
 
 ## What we have measured so far
 

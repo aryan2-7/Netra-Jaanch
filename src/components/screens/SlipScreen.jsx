@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TopBar } from '../TopBar.jsx';
 import { evaluateScreening } from '../../result.js';
+import { BLOCKED_TEXT, DEMO_POSITION } from '../../utils/location.js';
 import { nearestHospitals } from '../../utils/nearestHospital.js';
 import { makeSlipFile, saveSlip } from '../../utils/slipCanvas.js';
 import { slipContent } from '../../utils/slipContent.js';
 import { t } from '../../i18n.js';
+
+const LOCATION_TEXT = { ask: 'locationWhy', finding: 'locationFinding', blocked: BLOCKED_TEXT };
 
 /**
  * Screen 10 — Printable Referral Slip.
@@ -16,7 +19,8 @@ export function SlipScreen({ state, location, onBack }) {
   const slipFile = useRef(null);
 
   const { urgent } = evaluateScreening(state);
-  const { position } = location;
+  const usesDemoPlace = state.useMockData && !location.position;
+  const position = usesDemoPlace ? DEMO_POSITION : location.position;
   const hospitals = useMemo(() => nearestHospitals(position, urgent), [position, urgent]);
   const slip = slipContent(state, hospitals);
 
@@ -54,22 +58,19 @@ export function SlipScreen({ state, location, onBack }) {
         onBack={onBack}
       />
 
+      {usesDemoPlace && (
+        <p className="no-print mx-5 mb-2 text-[16px] font-medium text-ink-soft">{t(lang, 'locationDemo')}</p>
+      )}
       {hospitals.length === 0 && (
-        <div role="status" className="no-print mx-5 mb-3 text-[18px] leading-[1.4] font-semibold text-ink">
-          {location.status === 'finding' ? (
-            t(lang, 'locationFinding')
-          ) : (
-            <>
-              <p>{t(lang, location.status === 'blocked' ? 'locationBlocked' : 'locationFailed')}</p>
-              <button
-                type="button"
-                onClick={location.locate}
-                className="mt-2 w-full min-h-[56px] px-4 rounded-2xl bg-brand-light text-brand text-[19px] font-bold active:bg-brand active:text-white"
-              >
-                {t(lang, 'locationRetry')}
-              </button>
-            </>
-          )}
+        <div role="status" className="no-print mx-5 mb-3 text-[17px] leading-[1.4] font-semibold text-ink">
+          <p>{t(lang, LOCATION_TEXT[location.status] ?? 'locationFailed')}</p>
+          <button
+            type="button"
+            onClick={location.locate}
+            className="mt-2 w-full min-h-[56px] px-4 rounded-2xl bg-brand-light text-brand text-[19px] font-bold active:bg-brand active:text-white"
+          >
+            {t(lang, location.status === 'ask' ? 'locationAllow' : 'locationRetry')}
+          </button>
         </div>
       )}
 

@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react';
 import { createInitialState, screeningReducer } from './state.js';
 import { useLocation } from './utils/location.js';
 import { preloadEyeModel } from './adapters/photoCheck.js';
+import { LocationAsk } from './components/LocationAsk.jsx';
 import { LoadingOverlay } from './components/LoadingLogo.jsx';
 import { StartScreen } from './components/screens/StartScreen.jsx';
 import { QuestionsScreen } from './components/screens/QuestionsScreen.jsx';
@@ -18,12 +19,12 @@ export default function App() {
     () => createInitialState({ lang: 'ne', useMockData: false })
   );
 
-  // Asks for the location when the app opens, and looks again for the slip in case the phone has moved.
+  // Looks again for the slip, in case the phone has moved since the app was opened.
   const location = useLocation();
-  const { locate } = location;
+  const { refresh } = location;
   useEffect(() => {
-    if (screeningState.step === 'slip') locate();
-  }, [screeningState.step, locate]);
+    if (screeningState.step === 'slip') refresh();
+  }, [screeningState.step, refresh]);
 
   // Preload v2 ONNX model in the background when Live Mode is active.
   useEffect(() => {
@@ -66,6 +67,8 @@ export default function App() {
         active={!screeningState.useMockData && screeningState.modelStatus === 'loading' && screeningState.step === 'start'}
         lang={screeningState.lang}
       />
+
+      {screeningState.step === 'start' && <LocationAsk location={location} lang={screeningState.lang} />}
 
       <main className="w-full max-w-[420px] min-h-dvh bg-paper shadow-[0_0_0_1px_#D8C8C0] flex flex-col overflow-x-clip">
         <div key={screeningState.step} className={`${motionClass} flex flex-1 flex-col`}>
