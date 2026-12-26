@@ -1,4 +1,4 @@
-import { loadFinder, startCamera, stopCamera, visiblePart, findEye, copyFrame, finalPhoto } from './camera.js'
+import { loadFinder, startCamera, canFlip, stopCamera, visiblePart, findEye, copyFrame, finalPhoto } from './camera.js'
 import { pupilWidth } from './pupil.js'
 
 const HOLD = 800 // ms everything has to stay ok
@@ -23,13 +23,16 @@ const MIN_PIXELS = 80 // smallest eye photo we accept, only old cameras without 
 //
 // lookFar: start with the "look far away" countdown. once per person is enough, onLookedFar()
 //   says it is done, so the other eye can go without
-// onChange({ far, count, tell, checks }): what to show now. far is null when the dark screen
-//   is gone, count is null while the camera starts. far and tell are names from src/text
+// front: use the front camera. onFlip(front) says when that changed, so the other eye can
+//   start with the same camera
+// onChange({ far, count, tell, checks, flip, mirrored }): what to show now. far is null when the dark screen
+//   is gone, count is null while the camera starts. far and tell are names from src/text.
+//   flip is true if there is another camera, mirrored if people see the picture mirrored
 // onPhoto(eye): the best frame, see findEye. eye.photo is the full size crop.
 //   eye.otherEye is true if it looked like the wrong eye
 // onFail(why): also a name from src/text
 // onNumbers(eye, view): every frame, only for ?debug
-export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, onChange, onPhoto, onFail, onNumbers }) {
+export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, front = false, onFlip, onChange, onPhoto, onFail, onNumbers }) {
   let running = false
   let best, shots, okSince, badFrames
   let trail // where the eye was in the last moments, to see if the phone is moving
@@ -57,7 +60,8 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
     onChange(next)
   }
 
-  async function start() {
+  // countdown is false after a flip, their eyes had the time already
+  async function start(countdown = true) {
     const mine = ++turn
     running = false
     trail = []
@@ -65,7 +69,7 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
     noseRight = 0.5
     resetHold()
     told = null
-    const far = firstTry ? 'smallPupil' : lookFar ? 'lookFar' : null
+    const far = !countdown ? null : firstTry ? 'smallPupil' : lookFar ? 'lookFar' : null
     change({ far: far || 'loading', count: null, tell: 'loading', checks: {} })
     clearOverlay()
 
@@ -83,13 +87,16 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
       lookFar = false
       onLookedFar?.()
     }
+    let flip
     try {
       // without a countdown there may be no await before this. after a "no", iPhones only show
       // the "allow camera" question again if we ask right when someone taps "try again"
-      await Promise.all([startCamera(video), loadFinder()])
+      await Promise.all([startCamera(video, front), loadFinder()])
+      flip = await canFlip()
     } catch (e) {
       if (mine !== turn) return
       console.error(e)
+      if (front) useFront(false) // so "try again" does not get stuck on a broken front camera
       // no camera for the second photo, but the first one is good enough
       if (firstTry) {
         best = firstTry
@@ -100,11 +107,22 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
       return fail('other')
     }
     if (mine !== turn) return
-    change({ far: null })
+    change({ far: null, flip, mirrored: visiblePart(video, overlay).mirrored })
     settledAt = performance.now() + SETTLE
     giveUpAt = performance.now() + GIVE_UP
     running = true
     loop(mine)
+  }
+
+  function useFront(yes) {
+    front = yes
+    onFlip?.(front)
+  }
+
+  function flip() {
+    stop() // most phones can only have one camera on
+    useFront(!front)
+    start(false)
   }
 
   function stop() {
@@ -191,6 +209,8 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
       if ((photo.spread > MAX_SPREAD || photo.open < 0.5) && refused++ < MAX_REFUSED) return resetHold()
       running = false
       best = { ...photo, otherEye: isOtherEye() }
+      // show it the way they just saw it. this is only css, the model gets the real one
+      if (view.mirrored) best.photo.style.transform = 'scaleX(-1)'
       checkPupil()
     } else if (firstTry && !okSince && now > giveUpAt) {
       // softer light can be too dark for the light check, dont leave them stuck here
@@ -240,7 +260,7 @@ export function eyeCapture({ video, overlay, side, lookFar = true, onLookedFar, 
     overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height)
   }
 
-  return { start, stop }
+  return { start, stop, flip }
 }
 
 // how fast the eye moves on screen, in iris widths per second. from one frame to the next is
@@ -343,7 +363,8 @@ function draw(overlay, eye, view, progress, centred) {
     c.lineWidth = 3
     c.strokeStyle = progress ? '#fff' : '#f4c05f'
     c.beginPath()
-    c.arc((eye.centre.x - view.x) * view.scale, (eye.centre.y - view.y) * view.scale,
+    const irisX = (eye.centre.x - view.x) * view.scale
+    c.arc(view.mirrored ? w - irisX : irisX, (eye.centre.y - view.y) * view.scale,
       (eye.iris / 2) * view.scale, 0, Math.PI * 2)
     c.stroke()
   }

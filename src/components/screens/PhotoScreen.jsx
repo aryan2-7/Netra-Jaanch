@@ -32,6 +32,7 @@ export function PhotoScreen({
   const [mode, setMode] = useState('intro'); // 'intro' | 'camera'
   const [loading, setLoading] = useState(false);
   const [lookedFar, setLookedFar] = useState(false); // one countdown is enough for both eyes
+  const [frontCamera, setFrontCamera] = useState(false); // the back one, until they flip it
   const fileInputRef = useRef(null);
 
   const eyeState = state[activeEye];
@@ -150,6 +151,8 @@ export function PhotoScreen({
           lang={lang}
           lookFar={!lookedFar}
           onLookedFar={() => setLookedFar(true)}
+          front={frontCamera}
+          onFlip={setFrontCamera}
           onDone={handleEyePhoto}
         />
       );

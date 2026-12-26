@@ -16,6 +16,7 @@ let lang = localStorage.lang || 'ne'
 let side = 'right'
 let photos = {}
 let lookedFar = false // one countdown is enough for both eyes
+let front = false // the back camera, until they flip it
 let capture
 let best
 
@@ -27,6 +28,7 @@ function setLang(l) {
   lang = localStorage.lang = l
   document.documentElement.lang = l
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
+  $('flip').setAttribute('aria-label', t('flip'))
   $('lang').textContent = t('otherLang')
 }
 
@@ -44,6 +46,8 @@ function startEye(which) {
     side,
     lookFar: !lookedFar,
     onLookedFar: () => { lookedFar = true },
+    front,
+    onFlip: (now) => { front = now },
     onChange: showCamera,
     onPhoto: confirmPhoto,
     onFail: fail,
@@ -54,13 +58,16 @@ function startEye(which) {
 
 function takePhoto() {
   $('which').textContent = $('farWhich').textContent = t(side)
-  $('nose').textContent = side === 'right' ? `${t('nose')} →` : `← ${t('nose')}`
-  $('nose').className = side
   show('camera')
   capture.start()
 }
 
-function showCamera({ far, count, tell, checks }) {
+function showCamera({ far, count, tell, checks, flip, mirrored }) {
+  // someone's right eye has the nose on the right of the picture, unless it is mirrored
+  const noseRight = (side === 'right') !== !!mirrored
+  $('nose').textContent = noseRight ? `${t('nose')} →` : `← ${t('nose')}`
+  $('nose').className = noseRight ? 'right' : 'left'
+  $('flip').hidden = !flip
   $('far').hidden = !far
   if (far) $('farTell').textContent = t(far)
   // not every phone browser has Nepali numbers
@@ -139,8 +146,9 @@ async function checkPhotos() {
 }
 
 $('lang').onclick = () => setLang(lang === 'ne' ? 'en' : 'ne')
-$('go').onclick = $('again').onclick = () => { photos = {}; lookedFar = false; startEye('right') }
+$('go').onclick = $('again').onclick = () => { photos = {}; lookedFar = false; front = false; startEye('right') }
 $('retry').onclick = $('retake').onclick = takePhoto
+$('flip').onclick = () => capture.flip()
 $('use').onclick = usePhoto
 
 // phones kill the camera when you switch apps, so start it again when they come back

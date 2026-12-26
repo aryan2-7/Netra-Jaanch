@@ -15,27 +15,49 @@ const MAX_FRAME = 1200
 
 let stream
 let asked = 0 // goes up every time the camera is asked for or stopped
+let mirrored = false // only what people see. the photo itself is never mirrored
 let last = null // where the iris was in the previous frame
 const frame = document.createElement('canvas')
 const grey = document.createElement('canvas')
 
-export async function startCamera(video) {
+// a finger is the main way to point on phones and tablets, a mouse or touchpad on laptops
+const isPhone = () => matchMedia('(pointer: coarse)').matches
+
+// front: the camera on the screen side. a laptop only has that one
+export async function startCamera(video, front = false) {
   if (stream && stream.getVideoTracks()[0].readyState === 'live') return
   const mine = ++asked
+  const facingMode = isPhone() && !front ? 'environment' : 'user'
   // ask for 4k, we only use the middle. phone gives whatever it has
   const got = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
+    video: { facingMode, width: { ideal: 3840 }, height: { ideal: 2160 } },
   })
   // they left while the phone was still asking to allow the camera, dont leave it on
   if (mine !== asked) return got.getTracks().forEach((t) => t.stop())
   stream = got
   last = null
+  // ask the camera which one it is, a phone with only one camera ignores what we wanted
+  const facing = stream.getVideoTracks()[0].getSettings().facingMode || facingMode
+  mirrored = !isPhone() || facing !== 'environment'
+  zoomVideo(video, ZOOM)
   video.srcObject = stream
   await video.play()
   const done = await zoomCamera(stream.getVideoTracks()[0], video)
   // what the camera could not zoom, we do ourselves by using only the middle of the video
-  video.style.transform = `scale(${ZOOM / done})`
+  zoomVideo(video, ZOOM / done)
+}
+
+function zoomVideo(video, zoom) {
+  video.style.transform = `${mirrored ? 'scaleX(-1) ' : ''}scale(${zoom})`
+}
+
+// is there another camera to flip to? only right after startCamera, before people allow the
+// camera the phone does not tell how many it has
+export async function canFlip() {
+  if (!isPhone()) return false
+  const all = await navigator.mediaDevices.enumerateDevices().catch(() => [])
+  return all.filter((d) => d.kind === 'videoinput').length > 1
 }
 
 // real camera zoom keeps more detail than cutting out the middle. a 4k video has enough
@@ -65,13 +87,14 @@ export function stopCamera() {
 }
 
 // the part of the video people can see, in video pixels. it is cropped to fill the box and
-// zoomed in. side is the shorter side, everything is measured against that
+// zoomed in. side is the shorter side, everything is measured against that. mirrored: people
+// see it flipped, but x is still counted in the real video
 export function visiblePart(video, box) {
   const zoom = Number(/scale\((.+)\)/.exec(video.style.transform)?.[1]) || 1
   const scale = Math.max(box.clientWidth / video.videoWidth, box.clientHeight / video.videoHeight) * zoom
   const w = box.clientWidth / scale
   const h = box.clientHeight / scale
-  return { scale, w, h, x: (video.videoWidth - w) / 2, y: (video.videoHeight - h) / 2, side: Math.min(w, h) }
+  return { scale, w, h, x: (video.videoWidth - w) / 2, y: (video.videoHeight - h) / 2, side: Math.min(w, h), mirrored }
 }
 
 // finds the eye in the current video frame and cuts it out. null if there is no eye

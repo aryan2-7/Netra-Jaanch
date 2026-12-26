@@ -60,6 +60,11 @@ button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 #nose { position: absolute; bottom: 12px; padding: 4px 12px; border-radius: 20px; background: #0009; }
 #nose.right { right: 12px; }
 #nose.left { left: 12px; }
+#flip {
+  position: absolute; top: 12px; right: 12px; width: 56px; height: 56px;
+  display: grid; place-items: center; border-radius: 50%; background: #0009; color: #fff;
+}
+#flip svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #numbers { position: absolute; left: 8px; top: 8px; font-size: 12px; background: #000a; padding: 6px; }
 
 #checks { list-style: none; display: flex; padding: 12px 8px calc(14px + env(safe-area-inset-bottom)); }

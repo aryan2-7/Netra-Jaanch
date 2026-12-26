@@ -2,11 +2,13 @@
 
 A helper holds the back camera about 20 cm in front of one eye. The page finds the eye, checks the photo is good and takes it by itself, one eye at a time. No photo leaves the phone.
 
+Phones start with the back camera. A round button on the picture flips to the front one and back, and the left eye starts with the camera the right eye used. The front camera and laptop webcams are shown mirrored. Only the screen is mirrored: the finder and the model always get the real picture.
+
 ## In the app
 
 `EyeCamera.jsx` takes the photo of one eye:
 
-    <EyeCamera eye="right" lang="ne" lookFar={!lookedFar} onLookedFar={() => setLookedFar(true)} onDone={(photo) => ...} />
+    <EyeCamera eye="right" lang="ne" lookFar={!lookedFar} onLookedFar={() => setLookedFar(true)} front={front} onFlip={setFront} onDone={(photo) => ...} />
 
 `photo` is the 224x224 canvas the model needs, or `null` if they went back. `lookFar` starts with the countdown (step 1 below), `onLookedFar` says it is done, so the other eye can go without. `PhotoScreen.jsx` opens it in Live Mode. To try it on a phone (same wifi), run `npm run phone` and open the Network link. Tap through the certificate warning. The button on the first screen has to say Live, not Demo.
 

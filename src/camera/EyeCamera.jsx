@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SwitchCamera } from 'lucide-react'
 import { TopBar } from '../components/TopBar.jsx'
 import { t, toLocalDigits } from '../i18n.js'
 import en from '../text/en.json'
@@ -14,8 +15,9 @@ const OTHER = 'w-full min-h-[56px] px-4 rounded-[20px] border-2 border-white/70 
 // Takes the photo of one eye. eye is the person's own 'right' or 'left'.
 // lookFar starts with the "look far away" countdown. once per person is enough, onLookedFar
 // is called when it is done.
+// front is the front camera, onFlip(front) is called when they flip to the other one.
 // onDone gets the 224x224 canvas the model needs, or null if they went back.
-export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, onDone }) {
+export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, front, onFlip, onDone }) {
   const video = useRef(null)
   const overlay = useRef(null)
   const capture = useRef(null)
@@ -25,6 +27,8 @@ export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, onDone }) {
   const [otherEye, setOtherEye] = useState(false) // it looked like the wrong eye
   const [why, setWhy] = useState('other')
   const text = TEXT[lang]
+  // someone's right eye has the nose on the right of the picture, unless it is mirrored
+  const noseRight = (eye === 'right') !== !!now.mirrored
 
   useEffect(() => {
     const mine = eyeCapture({
@@ -33,6 +37,8 @@ export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, onDone }) {
       side: eye,
       lookFar,
       onLookedFar,
+      front,
+      onFlip,
       onChange: setNow,
       onPhoto: (best) => { setPhoto(best.photo); setOtherEye(best.otherEye); setView('confirm') },
       onFail: (reason) => { setWhy(reason); setView('problem') },
@@ -72,9 +78,19 @@ export function EyeCamera({ eye, lang, lookFar = true, onLookedFar, onDone }) {
           <video ref={video} playsInline muted className="absolute inset-0 w-full h-full object-cover" />
           <canvas ref={overlay} className="absolute inset-0 w-full h-full" />
           {/* which way the nose should be, so they don't photograph the other eye */}
-          <span className={`absolute bottom-3 px-3 py-1 rounded-full bg-black/60 text-[18px] font-semibold ${eye === 'right' ? 'right-3' : 'left-3'}`}>
-            {eye === 'right' ? `${text.nose} →` : `← ${text.nose}`}
+          <span className={`absolute bottom-3 px-3 py-1 rounded-full bg-black/60 text-[18px] font-semibold ${noseRight ? 'right-3' : 'left-3'}`}>
+            {noseRight ? `${text.nose} →` : `← ${text.nose}`}
           </span>
+          {now.flip && (
+            <button
+              type="button"
+              onClick={() => capture.current.flip()}
+              aria-label={text.flip}
+              className="absolute top-3 right-3 w-14 h-14 grid place-items-center rounded-full bg-black/60 text-white active:bg-white/20"
+            >
+              <SwitchCamera className="w-7 h-7" strokeWidth={2.2} />
+            </button>
+          )}
         </div>
 
         <ul className="grid grid-cols-4 px-2 pt-3 pb-5 flex-none">
