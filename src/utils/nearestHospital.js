@@ -3,6 +3,10 @@ import { DISTRICTS } from '../data/districts.js';
 
 const rad = Math.PI / 180;
 
+// Everywhere in Nepal the nearest one is closer than this, also with emergency eye care. Further away means
+// the position is wrong or the person is in another country.
+const TOO_FAR_KM = 300;
+
 /** Straight line in km. Only for sorting: never show it, hill roads are much longer. */
 function km(a, b) {
   const h =
@@ -11,14 +15,17 @@ function km(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-/** The 2 nearest eye hospitals, nearest first. Urgent people only get places with emergency eye care. */
-export function nearestHospitals(districtId, urgent, hospitals = HOSPITALS) {
-  const here = DISTRICTS.find((d) => d.id === districtId);
+/**
+ * The 2 nearest eye hospitals to a position { lat, lng }, nearest first.
+ * Urgent people only get places with emergency eye care.
+ */
+export function nearestHospitals(here, urgent, hospitals = HOSPITALS) {
   if (!here) return [];
-  return hospitals
+  const nearest = hospitals
     .filter((h) => !urgent || h.urgent)
     .sort((a, b) => km(here, a) - km(here, b))
     .slice(0, 2);
+  return nearest.length && km(here, nearest[0]) < TOO_FAR_KM ? nearest : [];
 }
 
 /** The words for one hospital, the same on the screen and in the saved picture. */

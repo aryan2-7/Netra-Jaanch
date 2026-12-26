@@ -47,7 +47,7 @@ test('no missing words, no scores and no percentages, in both languages', () => 
       [eye('cataract', 'refer'), eye('unsure', 'pass', 2)],
       [none, none, { pain: true, suddenVisionLoss: true }],
     ]) {
-      const s = slipContent(person(lang, r, l, flags), nearestHospitals('kaski', Boolean(flags)));
+      const s = slipContent(person(lang, r, l, flags), nearestHospitals({ lat: 28.222, lng: 83.98 }, Boolean(flags)));
       const words = JSON.stringify(s);
       assert.doesNotMatch(words, /undefined|null|slip[A-Z]|%|0\.5|०\.५/);
     }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TopBar } from '../TopBar.jsx';
-import { DISTRICTS } from '../../data/districts.js';
 import { evaluateScreening } from '../../result.js';
 import { nearestHospitals } from '../../utils/nearestHospital.js';
 import { makeSlipFile, saveSlip } from '../../utils/slipCanvas.js';
@@ -11,20 +10,15 @@ import { t } from '../../i18n.js';
  * Screen 10 — Printable Referral Slip.
  * Black on white, one-colour `full-name-black.svg` logo, NO green, NO ticks, NO score numbers.
  */
-export function SlipScreen({ state, onBack }) {
+export function SlipScreen({ state, location, onBack }) {
   const { lang } = state;
   const [saveMessage, setSaveMessage] = useState(null);
-  // Only kept while this page is open, so the next person starts with an empty choice.
-  const [district, setDistrict] = useState('');
   const slipFile = useRef(null);
 
   const { urgent } = evaluateScreening(state);
-  const hospitals = useMemo(() => nearestHospitals(district, urgent), [district, urgent]);
+  const { position } = location;
+  const hospitals = useMemo(() => nearestHospitals(position, urgent), [position, urgent]);
   const slip = slipContent(state, hospitals);
-  const districts = useMemo(
-    () => [...DISTRICTS].sort((a, b) => a[lang].localeCompare(b[lang], lang)),
-    [lang]
-  );
 
   // Made before the tap: iPhones only open the share menu right when someone taps.
   useEffect(() => {
@@ -60,28 +54,24 @@ export function SlipScreen({ state, onBack }) {
         onBack={onBack}
       />
 
-      <label className="no-print block px-5 pb-3 text-[18px] font-bold text-ink">
-        {t(lang, 'slipDistrictAsk')}
-        <select
-          value={district}
-          onChange={(e) => {
-            setDistrict(e.target.value);
-            setSaveMessage(null);
-          }}
-          className={`mt-1.5 block w-full min-h-[56px] rounded-2xl border-[2.5px] px-3 text-[19px] font-semibold text-ink ${
-            district ? 'border-brand bg-white' : 'border-ink bg-gold/50'
-          }`}
-        >
-          <option value="" disabled>
-            {t(lang, 'slipDistrictPick')}
-          </option>
-          {districts.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d[lang]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {hospitals.length === 0 && (
+        <div role="status" className="no-print mx-5 mb-3 text-[18px] leading-[1.4] font-semibold text-ink">
+          {location.status === 'finding' ? (
+            t(lang, 'locationFinding')
+          ) : (
+            <>
+              <p>{t(lang, location.status === 'blocked' ? 'locationBlocked' : 'locationFailed')}</p>
+              <button
+                type="button"
+                onClick={location.locate}
+                className="mt-2 w-full min-h-[56px] px-4 rounded-2xl bg-brand-light text-brand text-[19px] font-bold active:bg-brand active:text-white"
+              >
+                {t(lang, 'locationRetry')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Crisp black-on-white printable slip card */}
       <article className="print-only-card flex-1 min-h-0 overflow-y-auto bg-white mx-5 mt-1 mb-3 px-4.5 py-4 text-black shadow-[0_0_0_1.5px_#DCC9C0] flex flex-col gap-3">

@@ -25,4 +25,4 @@ The same names with `_en` at the end, for example `start_intro_en.mp3`. They are
 - `vision_test_intro_en.mp3`: Now, let's check the vision. Hold the phone at arm's length. Gently cover one eye, without pressing on it. Look at the letter, and choose the same one below. If you cannot see it, press Cannot see. If you do not read Nepali letters, use the E instead.
 - `result_refer_en.mp3`: This person should have an eye exam at an eye hospital. This is not a diagnosis. Only an eye doctor can say what the problem is. Now, create the referral slip.
 - `result_no_refer_en.mp3`: No referral is needed today. This is not a diagnosis, and this check can miss some problems. If vision feels blurry, or gets worse, still see an eye doctor.
-- `slip_instructions_en.mp3`: This is the referral slip. First, choose your district, to see the nearest eye hospital. Then press Save to keep it as a picture, or press Print. Show this slip to the doctor at the eye hospital.
+- `slip_instructions_en.mp3`: This is the referral slip. Press Save to keep it as a picture, or press Print. Show this slip to the doctor at the eye hospital.

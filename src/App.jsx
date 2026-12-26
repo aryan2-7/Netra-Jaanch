@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import { createInitialState, screeningReducer } from './state.js';
+import { useLocation } from './utils/location.js';
 import { preloadEyeModel } from './adapters/photoCheck.js';
 import { LoadingOverlay } from './components/LoadingLogo.jsx';
 import { StartScreen } from './components/screens/StartScreen.jsx';
@@ -16,6 +17,13 @@ export default function App() {
     undefined,
     () => createInitialState({ lang: 'ne', useMockData: false })
   );
+
+  // Asks for the location when the app opens, and looks again for the slip in case the phone has moved.
+  const location = useLocation();
+  const { locate } = location;
+  useEffect(() => {
+    if (screeningState.step === 'slip') locate();
+  }, [screeningState.step, locate]);
 
   // Preload v2 ONNX model in the background when Live Mode is active.
   useEffect(() => {
@@ -129,6 +137,7 @@ export default function App() {
           {screeningState.step === 'slip' && (
             <SlipScreen
               state={screeningState}
+              location={location}
               onBack={() => dispatch({ type: 'GO_BACK' })}
             />
           )}

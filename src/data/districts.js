@@ -1,5 +1,5 @@
-// The 77 districts, with the position of each headquarters. That is closer to where people live than the
-// middle of the district. From github.com/mesaugat/geoJSON-Nepal (MIT). Nawalpur and Rukum East are not in
+// The 77 districts, for the district name after each hospital. The positions are the headquarters, and only
+// the tests use them: the app takes the position of the phone. From github.com/mesaugat/geoJSON-Nepal (MIT). Nawalpur and Rukum East are not in
 // that file, so those two use a point in the middle.
 export const DISTRICTS = [
   { id: 'achham', en: 'Achham', ne: 'अछाम', lat: 29.136, lng: 81.242 },

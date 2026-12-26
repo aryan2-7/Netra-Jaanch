@@ -76,14 +76,14 @@ All of these rules live in one file, [`src/result.js`](src/result.js).
 | **Camera** | Our own small model finds the iris. Four checks decide when the photo is good enough. | [`src/camera/`](src/camera/) |
 | **Photo check** | A MobileNetV3-Large model gives each eye *clear*, *cataract* or *unsure*. It runs on the phone with ONNX Runtime Web. | [`public/model/`](public/model/) |
 | **Vision test** | Picks the next letter size from all the answers so far, and usually finishes in 8 to 14 answers per eye. | [`src/vision/`](src/vision/) |
-| **Referral slip** | Gives the reason, both safety answers, what to do next, and the nearest eye hospital for the chosen district. Urgent people only see hospitals listed with emergency eye care. | [`src/utils/`](src/utils/) |
+| **Referral slip** | Gives the reason, both safety answers, what to do next, and the nearest eye hospital, found from the location of the phone. Urgent people only see hospitals listed with emergency eye care. | [`src/utils/`](src/utils/) |
 | **Voice** | Nine clips in each language, one for each step. Nepali is a recorded person. English is a computer voice. | [`public/audio/`](public/audio/) |
 | **App** | React and Vite, installable as a web app and saved on the phone for offline use. | [`src/`](src/) |
 | **Training** | PyTorch code to train, check and export the photo model. | [`ml/`](ml/) |
 
 The first load is about 41 MB, because the models are saved on the phone.
 
-**Privacy:** photos are checked on the phone and are not uploaded. The app never asks for a name, phone number or address.
+**Privacy:** photos are checked on the phone and are not uploaded. The app never asks for a name, phone number or address. It asks for the location when it opens, only to find the nearest eye hospital, and does not save it or send it anywhere.
 
 ## What we have measured so far
 
@@ -105,7 +105,7 @@ Photos of the same eye, person or series were kept in one set as far as we could
 - **Letter size and distance are estimates.** The test assumes a typical phone screen held 60 cm away. Holding it closer makes the test easier, so a weak eye could pass.
 - **The Nepali letter sizes** still need to be compared with the turning E on real people.
 - **The camera** needs testing on more phones and in different light.
-- **The hospital list has not been checked by phone.** The slip shows names and places, but no phone numbers until someone has called. "Nearest" is a straight line from the district headquarters, not the road distance.
+- **The hospital list has not been checked by phone.** The slip shows names and places, but no phone numbers until someone has called. "Nearest" is a straight line from the phone, not the road distance. Without location permission the slip names no hospital.
 - **It only looks for possible cataract and weak near vision.** It can miss other eye problems. Anyone with a worry about their eyes should see an eye doctor.
 
 ## Team
